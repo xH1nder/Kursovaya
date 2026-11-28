@@ -8,15 +8,20 @@ namespace CityGeneration.Core
     public sealed class CityGenerator : MonoBehaviour
     {
         [SerializeField] private CityParameters parameters;
+        [Header("Debug visualization")]
+        [SerializeField] private bool showCellGizmos;
+        [SerializeField, Range(0.5f, 0.95f)] private float gizmoCellSize = 0.82f;
 
         private readonly List<ICityGenerationStage> generationStages = new()
         {
-            new CityGeneration.Roads.RoadNetworkGenerator()
+            new CityGeneration.Roads.RoadNetworkGenerator(),
+            new CityGeneration.Blocks.CityBlockGenerator()
         };
 
         public CityData CurrentData { get; private set; }
         public Transform GeneratedCity { get; private set; }
         public CityParameters Parameters { get => parameters; set => parameters = value; }
+        public bool ShowCellGizmos { get => showCellGizmos; set => showCellGizmos = value; }
 
         [ContextMenu("Generate")]
         public CityData Generate()
@@ -39,7 +44,7 @@ namespace CityGeneration.Core
 
             var roadCount = CityGeneration.Roads.RoadTilePlacer.Place(
                 CurrentData, parameters, random, GeneratedCity);
-            Debug.Log($"[CityGenerator] Created city: {parameters.Width} x {parameters.Height}, seed {parameters.Seed}, stages {generationStages.Count}, road tiles {roadCount}.");
+            Debug.Log($"[CityGenerator] Created city: {parameters.Width} x {parameters.Height}, seed {parameters.Seed}, stages {generationStages.Count}, road tiles {roadCount}, blocks {CurrentData.Blocks.Count}.");
             return CurrentData;
         }
 
@@ -47,15 +52,85 @@ namespace CityGeneration.Core
         public void Clear()
         {
             CurrentData = null;
-            if (GeneratedCity == null)
+
+            // The reference is not serialized, so also find roots left by a saved scene.
+            for (var index = transform.childCount - 1; index >= 0; index--)
+            {
+                var child = transform.GetChild(index);
+                if (child != GeneratedCity && child.name != "GeneratedCity")
+                    continue;
+
+                if (Application.isPlaying)
+                    Destroy(child.gameObject);
+                else
+                    DestroyImmediate(child.gameObject);
+            }
+
+            GeneratedCity = null;
+        }
+
+        private void OnDrawGizmos()
+        {
+            if (!showCellGizmos || CurrentData == null)
                 return;
 
-            var objectToDestroy = GeneratedCity.gameObject;
-            GeneratedCity = null;
-            if (Application.isPlaying)
-                Destroy(objectToDestroy);
-            else
-                DestroyImmediate(objectToDestroy);
+            var center = new Vector3((CurrentData.Width - 1) * 0.5f, 0f,
+                (CurrentData.Height - 1) * 0.5f);
+            var cellSize = CityGeneration.Roads.RoadTilePlacer.CellSize;
+            var cubeSize = new Vector3(gizmoCellSize * cellSize, 0.035f, gizmoCellSize * cellSize);
+
+            for (var x = 0; x < CurrentData.Width; x++)
+            for (var y = 0; y < CurrentData.Height; y++)
+            {
+                var cell = CurrentData.Cells[x, y];
+                var position = (new Vector3(x, 0f, y) - center) * cellSize;
+                Gizmos.color = GetCellColor(cell.Type);
+                Gizmos.DrawCube(position + Vector3.up * 0.07f, cubeSize);
+
+                if (cell.Type != CellType.Plot || cell.Facing == RoadDirection.None)
+                    continue;
+
+                var direction = GetDirection(cell.Facing);
+                Gizmos.color = Color.white;
+                Gizmos.DrawLine(position + Vector3.up * 0.12f,
+                    position + direction * 0.32f + Vector3.up * 0.12f);
+            }
+        }
+
+        private static Color GetCellColor(CellType type)
+        {
+            switch (type)
+            {
+                case CellType.Road:
+                    return new Color(0.24f, 0.28f, 0.34f, 0.9f);
+                case CellType.Plot:
+                    return new Color(1f, 0.62f, 0.12f, 0.9f);
+                case CellType.Courtyard:
+                    return new Color(0.20f, 0.65f, 0.32f, 0.85f);
+                case CellType.Building:
+                    return new Color(0.85f, 0.25f, 0.20f, 0.9f);
+                case CellType.Park:
+                    return new Color(0.10f, 0.48f, 0.20f, 0.85f);
+                default:
+                    return new Color(0.5f, 0.5f, 0.5f, 0.75f);
+            }
+        }
+
+        private static Vector3 GetDirection(RoadDirection direction)
+        {
+            switch (direction)
+            {
+                case RoadDirection.North:
+                    return Vector3.forward;
+                case RoadDirection.East:
+                    return Vector3.right;
+                case RoadDirection.South:
+                    return Vector3.back;
+                case RoadDirection.West:
+                    return Vector3.left;
+                default:
+                    return Vector3.zero;
+            }
         }
     }
 }

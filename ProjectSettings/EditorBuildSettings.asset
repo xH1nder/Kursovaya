@@ -6,8 +6,8 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/Stage2_Roads.unity
-    guid: bb489a9d533920a4bac4f31b35e43a84
+    path: Assets/Scenes/Stage3_Blocks.unity
+    guid: 3d350a9b53c2b854cb88c47478a81a64
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

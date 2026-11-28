@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace CityGeneration.Core
 {
@@ -11,6 +12,7 @@ namespace CityGeneration.Core
         public int Width { get; }
         public int Height { get; }
         public CityCell[,] Cells { get; }
+        public List<CityBlock> Blocks { get; } = new();
 
         public CityData(int seed, int width, int height)
         {
@@ -60,7 +62,16 @@ namespace CityGeneration.Core
                     left.Facing != right.Facing ||
                     left.RoadMask != right.RoadMask ||
                     left.District != right.District ||
+                    left.BlockId != right.BlockId ||
                     !left.DistanceToCenter.Equals(right.DistanceToCenter))
+                    return false;
+            }
+
+            if (Blocks.Count != other.Blocks.Count)
+                return false;
+            for (var index = 0; index < Blocks.Count; index++)
+            {
+                if (!Blocks[index].ContentEquals(other.Blocks[index]))
                     return false;
             }
 

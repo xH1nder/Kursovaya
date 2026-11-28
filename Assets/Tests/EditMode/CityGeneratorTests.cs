@@ -65,6 +65,23 @@ namespace CityGeneration.Tests
         }
 
         [Test]
+        public void Generate_WithSavedGeneratedRoot_DoesNotDuplicateCity()
+        {
+            var savedRoot = new GameObject("GeneratedCity");
+            savedRoot.transform.SetParent(generatorObject.transform, false);
+
+            generator.Generate();
+
+            var generatedRootCount = 0;
+            foreach (Transform child in generatorObject.transform)
+            {
+                if (child.name == "GeneratedCity")
+                    generatedRootCount++;
+            }
+            Assert.AreEqual(1, generatedRootCount);
+        }
+
+        [Test]
         public void Clear_RemovesDataAndGeneratedRoot()
         {
             generator.Generate();
@@ -72,6 +89,7 @@ namespace CityGeneration.Tests
 
             Assert.IsNull(generator.CurrentData);
             Assert.IsNull(generator.GeneratedCity);
+            Assert.AreEqual(0, generatorObject.transform.childCount);
         }
     }
 }

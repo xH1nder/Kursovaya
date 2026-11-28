@@ -5,7 +5,9 @@ namespace CityGeneration.Core
         Empty,
         Road,
         Building,
-        Park
+        Park,
+        Plot,
+        Courtyard
     }
 
     public enum RoadDirection
@@ -36,6 +38,7 @@ namespace CityGeneration.Core
         public int RoadMask { get; set; }
         public float DistanceToCenter { get; set; }
         public DistrictType District { get; set; } = DistrictType.None;
+        public int BlockId { get; set; } = -1;
 
         public CityCell Clone()
         {
@@ -45,7 +48,8 @@ namespace CityGeneration.Core
                 Facing = Facing,
                 RoadMask = RoadMask,
                 DistanceToCenter = DistanceToCenter,
-                District = District
+                District = District,
+                BlockId = BlockId
             };
         }
     }

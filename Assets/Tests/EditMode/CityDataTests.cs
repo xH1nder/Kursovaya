@@ -39,5 +39,20 @@ namespace CityGeneration.Tests
             right.SetCellType(1, 1, CellType.Road);
             Assert.IsFalse(left.ContentEquals(right));
         }
+
+        [Test]
+        public void ContentEquals_ComparesBlockMetadata()
+        {
+            var left = new CityData(42, 2, 2);
+            var right = new CityData(42, 2, 2);
+            left.Blocks.Add(new CityBlock(0, 0, 0));
+            right.Blocks.Add(new CityBlock(0, 0, 0));
+            left.Blocks[0].Include(0, 0);
+            right.Blocks[0].Include(0, 0);
+            Assert.IsTrue(left.ContentEquals(right));
+
+            right.Cells[0, 0].BlockId = 1;
+            Assert.IsFalse(left.ContentEquals(right));
+        }
     }
 }
