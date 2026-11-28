@@ -231,6 +231,9 @@ namespace CityGeneration.Editor
                 return $"{PrefabRoot}/Props/Suburban/{modelName}.prefab";
             }
 
+            if (modelName.StartsWith("road-sign-", StringComparison.Ordinal))
+                return $"{PrefabRoot}/Props/Roads/{modelName}.prefab";
+
             return modelName.StartsWith("road-", StringComparison.Ordinal) ||
                    modelName.StartsWith("bridge-", StringComparison.Ordinal) ||
                    modelName.StartsWith("tile-", StringComparison.Ordinal)

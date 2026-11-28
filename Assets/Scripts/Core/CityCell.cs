@@ -1,0 +1,50 @@
+namespace CityGeneration.Core
+{
+    public enum CellType
+    {
+        Empty,
+        Road,
+        Building,
+        Park
+    }
+
+    public enum RoadDirection
+    {
+        None,
+        North,
+        East,
+        South,
+        West
+    }
+
+    public enum DistrictType
+    {
+        None,
+        Commercial,
+        Industrial,
+        Suburban,
+        Park
+    }
+
+    /// <summary>
+    /// Pure data about one grid cell. It intentionally contains no Unity object references.
+    /// </summary>
+    public sealed class CityCell
+    {
+        public CellType Type { get; set; } = CellType.Empty;
+        public RoadDirection Facing { get; set; } = RoadDirection.None;
+        public float DistanceToCenter { get; set; }
+        public DistrictType District { get; set; } = DistrictType.None;
+
+        public CityCell Clone()
+        {
+            return new CityCell
+            {
+                Type = Type,
+                Facing = Facing,
+                DistanceToCenter = DistanceToCenter,
+                District = District
+            };
+        }
+    }
+}
