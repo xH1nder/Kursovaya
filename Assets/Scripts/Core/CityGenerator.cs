@@ -7,7 +7,12 @@ namespace CityGeneration.Core
     [DisallowMultipleComponent]
     public sealed class CityGenerator : MonoBehaviour
     {
+        public const float GroundPadding = 4f;
+        private const float UnityPlaneSize = 10f;
+
         [SerializeField] private CityParameters parameters;
+        [Header("Scene")]
+        [SerializeField] private Transform ground;
         [Header("Debug visualization")]
         [SerializeField] private bool showCellGizmos;
         [SerializeField, Range(0.5f, 0.95f)] private float gizmoCellSize = 0.82f;
@@ -22,6 +27,7 @@ namespace CityGeneration.Core
         public CityData CurrentData { get; private set; }
         public Transform GeneratedCity { get; private set; }
         public CityParameters Parameters { get => parameters; set => parameters = value; }
+        public Transform Ground { get => ground; set => ground = value; }
         public bool ShowCellGizmos { get => showCellGizmos; set => showCellGizmos = value; }
 
         [ContextMenu("Generate")]
@@ -33,6 +39,7 @@ namespace CityGeneration.Core
 
             Clear();
             CurrentData = new CityData(parameters.Seed, parameters.Width, parameters.Height);
+            ResizeGround(CurrentData);
 
             var generatedObject = new GameObject("GeneratedCity");
             GeneratedCity = generatedObject.transform;
@@ -51,6 +58,20 @@ namespace CityGeneration.Core
                 CurrentData, parameters, random, GeneratedCity);
             Debug.Log($"[CityGenerator] Created city: {parameters.Width} x {parameters.Height}, seed {parameters.Seed}, stages {generationStages.Count}, road tiles {roadCount}, blocks {CurrentData.Blocks.Count}, buildings {buildingCount}, city objects {propCount}.");
             return CurrentData;
+        }
+
+        public void ResizeGround(CityData data)
+        {
+            if (data == null)
+                throw new ArgumentNullException(nameof(data));
+            if (ground == null)
+                return;
+
+            var cellSize = CityGeneration.Roads.RoadTilePlacer.CellSize;
+            ground.localScale = new Vector3(
+                (data.Width + GroundPadding) * cellSize / UnityPlaneSize,
+                ground.localScale.y,
+                (data.Height + GroundPadding) * cellSize / UnityPlaneSize);
         }
 
         [ContextMenu("Clear")]

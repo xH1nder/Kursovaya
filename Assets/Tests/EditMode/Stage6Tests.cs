@@ -103,6 +103,26 @@ namespace CityGeneration.Tests
         }
 
         [Test]
+        public void Ground_ResizesToCityDimensionsPlusFourCells()
+        {
+            generatorObject = new GameObject("Stage 6 Ground Test Generator");
+            var generator = generatorObject.AddComponent<CityGenerator>();
+            var ground = new GameObject("Stage 6 Test Ground").transform;
+            ground.SetParent(generatorObject.transform, false);
+            ground.localScale = Vector3.one;
+            generator.Ground = ground;
+
+            generator.ResizeGround(new CityData(1, 64, 32));
+            Assert.AreEqual(6.8f, ground.localScale.x, 0.001f);
+            Assert.AreEqual(3.6f, ground.localScale.z, 0.001f);
+            Assert.AreEqual(1f, ground.localScale.y, 0.001f);
+
+            generator.ResizeGround(new CityData(2, 16, 16));
+            Assert.AreEqual(2f, ground.localScale.x, 0.001f);
+            Assert.AreEqual(2f, ground.localScale.z, 0.001f);
+        }
+
+        [Test]
         public void RuntimePanel_BuildsControlsAndGeneratesCity()
         {
             parameters = ScriptableObject.CreateInstance<CityParameters>();

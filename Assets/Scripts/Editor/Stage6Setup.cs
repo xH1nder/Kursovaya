@@ -17,7 +17,7 @@ namespace CityGeneration.Editor
         public const string SmallPresetPath = "Assets/Settings/CityParameters_Small.asset";
         public const string MediumPresetPath = "Assets/Settings/CityParameters_Medium.asset";
         public const string LargePresetPath = "Assets/Settings/CityParameters_Large.asset";
-        private const string CompletionKey = "CityGeneration.Stage6Setup.Completed.v4";
+        private const string CompletionKey = "CityGeneration.Stage6Setup.Completed.v5";
 
         [MenuItem("Coursework/Stage 6/Build Controls And Run Tests")]
         public static void Build()
@@ -41,6 +41,10 @@ namespace CityGeneration.Editor
                 var generator = UnityEngine.Object.FindFirstObjectByType<CityGenerator>();
                 if (generator == null)
                     throw new InvalidOperationException("City Generator was not found in the Stage 5 scene.");
+                var ground = GameObject.Find("Ground");
+                if (ground == null)
+                    throw new InvalidOperationException("Ground was not found in the Stage 5 scene.");
+                generator.Ground = ground.transform;
                 generator.Parameters = parameters;
                 generator.ShowCellGizmos = false;
                 var data = generator.Generate();
@@ -82,7 +86,7 @@ namespace CityGeneration.Editor
                 panel.SelectPreset(0);
                 panel.RegenerateCity();
                 Canvas.ForceUpdateCanvases();
-                Capture(camera, "Этап 6 - Малый город через пресет.png");
+                Capture(camera, "Этап 6 - Малый город через пресет (адаптивное основание).png");
 
                 generator.Parameters = parameters;
                 panel.Configure(generator, presets, camera);

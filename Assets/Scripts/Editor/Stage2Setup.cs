@@ -71,8 +71,10 @@ namespace CityGeneration.Editor
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Ground";
             ground.transform.localPosition = new Vector3(0f, -0.025f, 0f);
-            ground.transform.localScale = new Vector3(parameters.Width * 1.3f / 10f, 1f,
-                parameters.Height * 1.3f / 10f);
+            ground.transform.localScale = new Vector3(
+                (parameters.Width + CityGenerator.GroundPadding) / 10f, 1f,
+                (parameters.Height + CityGenerator.GroundPadding) / 10f);
+            generator.Ground = ground.transform;
             ground.GetComponent<MeshRenderer>().sharedMaterial = CreateGroundMaterial();
 
             var lightObject = new GameObject("Sun");
