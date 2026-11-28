@@ -114,15 +114,8 @@ MonoBehaviour:
   - {fileID: 4046535416051394524, guid: 315a24cda95da3c448449ad363bbf501, type: 3}
   lampPrefabs:
   - {fileID: 8088024250623127126, guid: f9fbbe0dccae79448b3145d999324f93, type: 3}
-  - {fileID: 1096082917485032387, guid: b581a6c4d11b13c4db8a2d17b0b5f08d, type: 3}
-  - {fileID: 1822268974240900361, guid: 02bb5f883aa416445bcf66a1c0d1a9ab, type: 3}
-  - {fileID: 4440014359237656316, guid: 7503042ff6825f8409d83b7f04859012, type: 3}
-  - {fileID: 4182476697916121560, guid: a9432ec5e847c124090e3c2632b14ccb, type: 3}
-  - {fileID: 385798466262462716, guid: 80e6395f73b363944b2df0992ba0e0bc, type: 3}
   trafficLightPrefabs:
   - {fileID: 6198376125528534918, guid: 67b326dfba118a5479dea3ec2a5310c9, type: 3}
-  - {fileID: 1935292494207720862, guid: 23b4e54749c32b84baf884fdb1086a80, type: 3}
-  - {fileID: 1759386520032629389, guid: 30a9b88ff77a53648bc15a03b8edddff, type: 3}
   signPrefabs:
   - {fileID: 5664721267104908366, guid: 9baf64f38a476e74bb864ec35914ba9a, type: 3}
   - {fileID: 2820518486886133107, guid: 5ac99048472f8a24da2b553bfcf13257, type: 3}

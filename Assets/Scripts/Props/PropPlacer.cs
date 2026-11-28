@@ -49,13 +49,18 @@ namespace CityGeneration.Props
             if (rule == null)
                 throw new ArgumentNullException(nameof(rule));
 
-            var ruleRoot = new GameObject(rule.Name).transform;
-            ruleRoot.SetParent(parent, false);
+            var ruleRoot = parent.Find(rule.Name);
+            if (ruleRoot == null)
+            {
+                ruleRoot = new GameObject(rule.Name).transform;
+                ruleRoot.SetParent(parent, false);
+            }
             var prefabs = rule.Prefabs(parameters);
             if (prefabs == null || prefabs.Count == 0)
                 return 0;
 
             var probability = Mathf.Clamp01(rule.Probability(parameters));
+            var modelYawOffset = GetModelYawOffset(rule.PlacementMode);
             var placedCount = 0;
             var center = new Vector3((data.Width - 1) * 0.5f, 0f, (data.Height - 1) * 0.5f);
             for (var x = 0; x < data.Width; x++)
@@ -69,12 +74,34 @@ namespace CityGeneration.Props
                     continue;
 
                 var cellCenter = (new Vector3(x, 0f, y) - center) * RoadTilePlacer.CellSize;
-                var instance = UnityEngine.Object.Instantiate(prefab, ruleRoot);
-                instance.name = $"{rule.Name} ({x}, {y}) - {data.Cells[x, y].Type} - {prefab.name}";
-                SetPose(instance.transform, rule.PlacementMode, data, x, y, cellCenter, random);
-                placedCount++;
+                var poseIndex = 0;
+                foreach (var pose in GetPoses(rule.PlacementMode, data, x, y, cellCenter, random))
+                {
+                    var instance = UnityEngine.Object.Instantiate(prefab, ruleRoot);
+                    instance.name = $"{rule.Name} ({x}, {y}) - {data.Cells[x, y].Type} - {prefab.name} {++poseIndex}";
+                    instance.transform.localPosition = pose.Position;
+                    instance.transform.localRotation = Quaternion.Euler(0f, modelYawOffset, 0f) * pose.Rotation;
+                    placedCount++;
+                }
             }
             return placedCount;
+        }
+
+        private static float GetModelYawOffset(PropPlacementMode mode)
+        {
+            switch (mode)
+            {
+                case PropPlacementMode.StreetLight:
+                    return 180f;
+                case PropPlacementMode.CrossroadTrafficLight:
+                case PropPlacementMode.SecondaryTrafficLight:
+                    return 135f;
+                case PropPlacementMode.SecondarySign:
+                case PropPlacementMode.DeadEndSign:
+                    return 270f;
+                default:
+                    return 0f;
+            }
         }
 
         public static bool IsTreeCell(CityData data, int x, int y)
@@ -92,17 +119,42 @@ namespace CityGeneration.Props
                 return false;
             if (cell.RoadMask == 5)
                 return y % spacing == 0;
-            return cell.RoadMask == 10 && x % spacing == 0;
+            if (cell.RoadMask == 10)
+                return x % spacing == 0;
+            return RoadTileCatalog.Resolve(cell.RoadMask).Kind == RoadTileKind.Bend &&
+                   (x + y) % spacing == 0;
         }
 
-        public static bool IsIntersection(CityData data, int x, int y)
+        public static bool IsFourWayIntersection(CityData data, int x, int y)
+        {
+            var cell = data.Cells[x, y];
+            return cell.Type == CellType.Road && cell.RoadMask == 15;
+        }
+
+        public static bool IsTJunction(CityData data, int x, int y)
         {
             var cell = data.Cells[x, y];
             if (cell.Type != CellType.Road)
                 return false;
-            var mask = cell.RoadMask;
-            var directionCount = (mask & 1) + ((mask >> 1) & 1) + ((mask >> 2) & 1) + ((mask >> 3) & 1);
-            return directionCount >= 3;
+            return cell.RoadMask == 7 || cell.RoadMask == 11 || cell.RoadMask == 13 || cell.RoadMask == 14;
+        }
+
+        public static bool IsIntersection(CityData data, int x, int y)
+        {
+            return IsFourWayIntersection(data, x, y) || IsTJunction(data, x, y);
+        }
+
+        public static bool IsDeadEnd(CityData data, int x, int y)
+        {
+            var cell = data.Cells[x, y];
+            if (cell.Type != CellType.Road)
+                return false;
+            return cell.RoadMask == 1 || cell.RoadMask == 2 || cell.RoadMask == 4 || cell.RoadMask == 8;
+        }
+
+        public static bool UseTrafficLightAtTJunction(int x, int y)
+        {
+            return (x + y) % 2 == 0;
         }
 
         private static IEnumerable<PropRule> CreateRules(CityParameters parameters)
@@ -112,13 +164,19 @@ namespace CityGeneration.Props
                 p => p.LampPrefabs, p => 1f, PropPlacementMode.StreetLight);
             yield return new PropRule("Trees", IsTreeCell,
                 p => p.TreePrefabs, p => p.TreeDensity, PropPlacementMode.Tree);
-            yield return new PropRule("TrafficLights", IsIntersection,
-                p => p.TrafficLightPrefabs, p => 1f, PropPlacementMode.TrafficLight);
-            yield return new PropRule("Signs", IsIntersection,
-                p => p.SignPrefabs, p => 1f, PropPlacementMode.Sign);
+            yield return new PropRule("TrafficLights", IsFourWayIntersection,
+                p => p.TrafficLightPrefabs, p => 1f, PropPlacementMode.CrossroadTrafficLight);
+            yield return new PropRule("TrafficLights",
+                (data, x, y) => IsTJunction(data, x, y) && UseTrafficLightAtTJunction(x, y),
+                p => p.TrafficLightPrefabs, p => 1f, PropPlacementMode.SecondaryTrafficLight);
+            yield return new PropRule("Signs",
+                (data, x, y) => IsTJunction(data, x, y) && !UseTrafficLightAtTJunction(x, y),
+                p => p.SignPrefabs, p => 1f, PropPlacementMode.SecondarySign);
+            yield return new PropRule("Signs", IsDeadEnd,
+                p => p.SignPrefabs, p => 1f, PropPlacementMode.DeadEndSign);
         }
 
-        private static void SetPose(Transform instance, PropPlacementMode mode, CityData data,
+        private static IEnumerable<PropPose> GetPoses(PropPlacementMode mode, CityData data,
             int x, int y, Vector3 cellCenter, System.Random random)
         {
             switch (mode)
@@ -126,30 +184,109 @@ namespace CityGeneration.Props
                 case PropPlacementMode.Tree:
                     var jitter = new Vector3(RandomRange(random, -TreeJitter, TreeJitter), 0f,
                         RandomRange(random, -TreeJitter, TreeJitter));
-                    instance.localPosition = cellCenter + jitter + Vector3.up * GroundHeight;
-                    instance.localRotation = Quaternion.Euler(0f, RandomRange(random, 0f, 360f), 0f);
-                    return;
+                    yield return new PropPose(cellCenter + jitter + Vector3.up * GroundHeight,
+                        Quaternion.Euler(0f, RandomRange(random, 0f, 360f), 0f));
+                    yield break;
                 case PropPlacementMode.StreetLight:
-                    var sidewalkDirection = GetSidewalkDirection(data, x, y);
-                    var direction = GetDirection(sidewalkDirection);
-                    instance.localPosition = cellCenter + direction * SidewalkOffset + Vector3.up * GroundHeight;
-                    instance.localRotation = Quaternion.LookRotation(-direction, Vector3.up);
-                    return;
-                case PropPlacementMode.TrafficLight:
-                    SetCornerPose(instance, cellCenter, new Vector3(IntersectionOffset, 0f, IntersectionOffset));
-                    return;
-                case PropPlacementMode.Sign:
-                    SetCornerPose(instance, cellCenter, new Vector3(-IntersectionOffset, 0f, -IntersectionOffset));
-                    return;
+                    yield return GetStreetLightPose(data, x, y, cellCenter);
+                    yield break;
+                case PropPlacementMode.CrossroadTrafficLight:
+                    yield return GetCornerPose(cellCenter, new Vector3(IntersectionOffset, 0f, IntersectionOffset), true);
+                    yield return GetCornerPose(cellCenter, new Vector3(-IntersectionOffset, 0f, IntersectionOffset), true);
+                    yield return GetCornerPose(cellCenter, new Vector3(IntersectionOffset, 0f, -IntersectionOffset), true);
+                    yield return GetCornerPose(cellCenter, new Vector3(-IntersectionOffset, 0f, -IntersectionOffset), true);
+                    yield break;
+                case PropPlacementMode.SecondaryTrafficLight:
+                case PropPlacementMode.SecondarySign:
+                    var secondary = GetDirection(GetSecondaryDirection(data.Cells[x, y].RoadMask));
+                    var right = Quaternion.LookRotation(-secondary, Vector3.up) * Vector3.right;
+                    var secondaryOffset = (secondary + right) * IntersectionOffset;
+                    // The sign/front faces the approaching car, with its back to the intersection.
+                    yield return new PropPose(cellCenter + secondaryOffset + Vector3.up * GroundHeight,
+                        Quaternion.LookRotation(secondary, Vector3.up));
+                    yield break;
+                case PropPlacementMode.DeadEndSign:
+                    var end = GetDirection(GetDeadEndDirection(data.Cells[x, y].RoadMask));
+                    var roadside = Quaternion.LookRotation(end, Vector3.up) * Vector3.right;
+                    var endOffset = end * IntersectionOffset + roadside * 0.30f;
+                    yield return new PropPose(cellCenter + endOffset + Vector3.up * GroundHeight,
+                        Quaternion.LookRotation(-end, Vector3.up));
+                    yield break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(mode));
             }
         }
 
-        private static void SetCornerPose(Transform instance, Vector3 cellCenter, Vector3 offset)
+        private static PropPose GetStreetLightPose(CityData data, int x, int y, Vector3 cellCenter)
         {
-            instance.localPosition = cellCenter + offset + Vector3.up * GroundHeight;
-            instance.localRotation = Quaternion.LookRotation(-offset, Vector3.up);
+            var mask = data.Cells[x, y].RoadMask;
+            if (RoadTileCatalog.Resolve(mask).Kind == RoadTileKind.Bend)
+            {
+                var outerCorner = GetBendOuterCorner(mask);
+                return new PropPose(cellCenter + outerCorner * IntersectionOffset + Vector3.up * GroundHeight,
+                    Quaternion.LookRotation(-outerCorner, Vector3.up));
+            }
+
+            var sidewalkDirection = GetDirection(GetSidewalkDirection(data, x, y));
+            return new PropPose(cellCenter + sidewalkDirection * SidewalkOffset + Vector3.up * GroundHeight,
+                Quaternion.LookRotation(-sidewalkDirection, Vector3.up));
+        }
+
+        private static PropPose GetCornerPose(Vector3 cellCenter, Vector3 offset, bool faceCenter)
+        {
+            return new PropPose(cellCenter + offset + Vector3.up * GroundHeight,
+                Quaternion.LookRotation(faceCenter ? -offset : offset, Vector3.up));
+        }
+
+        private static Vector3 GetBendOuterCorner(int mask)
+        {
+            switch (mask)
+            {
+                case 3:
+                    return Vector3.forward + Vector3.right;
+                case 6:
+                    return Vector3.right + Vector3.back;
+                case 9:
+                    return Vector3.forward + Vector3.left;
+                case 12:
+                    return Vector3.back + Vector3.left;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(mask));
+            }
+        }
+
+        private static RoadDirection GetSecondaryDirection(int mask)
+        {
+            switch (mask)
+            {
+                case 7:
+                    return RoadDirection.East;
+                case 11:
+                    return RoadDirection.North;
+                case 13:
+                    return RoadDirection.West;
+                case 14:
+                    return RoadDirection.South;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(mask));
+            }
+        }
+
+        private static RoadDirection GetDeadEndDirection(int mask)
+        {
+            switch (mask)
+            {
+                case 1:
+                    return RoadDirection.South;
+                case 2:
+                    return RoadDirection.West;
+                case 4:
+                    return RoadDirection.North;
+                case 8:
+                    return RoadDirection.East;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(mask));
+            }
         }
 
         private static RoadDirection GetSidewalkDirection(CityData data, int x, int y)
@@ -185,6 +322,18 @@ namespace CityGeneration.Props
         private static float RandomRange(System.Random random, float minimum, float maximum)
         {
             return minimum + (float)random.NextDouble() * (maximum - minimum);
+        }
+
+        private readonly struct PropPose
+        {
+            public Vector3 Position { get; }
+            public Quaternion Rotation { get; }
+
+            public PropPose(Vector3 position, Quaternion rotation)
+            {
+                Position = position;
+                Rotation = rotation;
+            }
         }
     }
 }

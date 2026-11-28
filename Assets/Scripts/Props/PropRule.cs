@@ -9,8 +9,10 @@ namespace CityGeneration.Props
     {
         Tree,
         StreetLight,
-        TrafficLight,
-        Sign
+        CrossroadTrafficLight,
+        SecondaryTrafficLight,
+        SecondarySign,
+        DeadEndSign
     }
 
     /// <summary>

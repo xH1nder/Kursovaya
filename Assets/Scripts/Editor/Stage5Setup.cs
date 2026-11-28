@@ -12,7 +12,7 @@ namespace CityGeneration.Editor
     public static class Stage5Setup
     {
         private const string ScenePath = "Assets/Scenes/Stage5_Props.unity";
-        private const string CompletionKey = "CityGeneration.Stage5Setup.Completed.v1";
+        private const string CompletionKey = "CityGeneration.Stage5Setup.Completed.v4";
 
         [MenuItem("Coursework/Stage 5/Build City Objects And Run Tests")]
         public static void Build()
@@ -81,25 +81,35 @@ namespace CityGeneration.Editor
                 throw new InvalidOperationException("CityObjects root was not created.");
 
             var expectedLamps = 0;
-            var expectedIntersections = 0;
+            var expectedTrafficLights = 0;
+            var expectedSigns = 0;
             var treeCells = 0;
             for (var x = 0; x < data.Width; x++)
             for (var y = 0; y < data.Height; y++)
             {
                 if (PropPlacer.IsStreetLightCell(data, x, y, parameters.LampSpacing))
                     expectedLamps++;
-                if (PropPlacer.IsIntersection(data, x, y))
-                    expectedIntersections++;
+                if (PropPlacer.IsFourWayIntersection(data, x, y))
+                    expectedTrafficLights += 4;
+                else if (PropPlacer.IsTJunction(data, x, y))
+                {
+                    if (PropPlacer.UseTrafficLightAtTJunction(x, y))
+                        expectedTrafficLights++;
+                    else
+                        expectedSigns++;
+                }
+                if (PropPlacer.IsDeadEnd(data, x, y))
+                    expectedSigns++;
                 if (PropPlacer.IsTreeCell(data, x, y))
                     treeCells++;
             }
 
             if (parameters.LampPrefabs.Count > 0 && lamps != expectedLamps)
                 throw new InvalidOperationException($"Expected {expectedLamps} street lights, found {lamps}.");
-            if (parameters.TrafficLightPrefabs.Count > 0 && trafficLights != expectedIntersections)
-                throw new InvalidOperationException("Traffic light count does not match intersection count.");
-            if (parameters.SignPrefabs.Count > 0 && signs != expectedIntersections)
-                throw new InvalidOperationException("Sign count does not match intersection count.");
+            if (parameters.TrafficLightPrefabs.Count > 0 && trafficLights != expectedTrafficLights)
+                throw new InvalidOperationException($"Expected {expectedTrafficLights} traffic lights, found {trafficLights}.");
+            if (parameters.SignPrefabs.Count > 0 && signs != expectedSigns)
+                throw new InvalidOperationException($"Expected {expectedSigns} signs, found {signs}.");
             if (treeCells > 0 && parameters.TreeDensity > 0f && parameters.TreePrefabs.Count > 0 &&
                 root.Find("Trees").childCount == 0)
                 throw new InvalidOperationException("Trees are enabled but no trees were placed.");
@@ -138,7 +148,7 @@ namespace CityGeneration.Editor
             var target = trafficLights.GetChild(0).position +
                          new Vector3(-PropPlacer.IntersectionOffset, 0.2f, -PropPlacer.IntersectionOffset);
             ConfigureCamera(camera, target + new Vector3(2.2f, 2f, -2.5f), target, 45f);
-            Capture(camera, "Этап 5 - Светофоры и знаки на перекрёстке.png");
+            Capture(camera, "Этап 5 - Четыре светофора на перекрёстке.png");
 
             var sceneView = SceneView.lastActiveSceneView;
             if (sceneView == null)
@@ -264,7 +274,7 @@ namespace CityGeneration.Editor
             EditorApplication.delayCall += () =>
             {
                 if (EditorApplication.isPlayingOrWillChangePlaymode ||
-                    EditorPrefs.GetBool("CityGeneration.Stage5Setup.Completed.v1", false))
+                    EditorPrefs.GetBool("CityGeneration.Stage5Setup.Completed.v4", false))
                     return;
                 Stage5Setup.Build();
             };

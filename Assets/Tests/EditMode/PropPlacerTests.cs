@@ -101,25 +101,78 @@ namespace CityGeneration.Tests
                 var axialPosition = vertical ? lamp.localPosition.z : lamp.localPosition.x;
                 var center = vertical ? (data.Height - 1) * 0.5f : (data.Width - 1) * 0.5f;
                 Assert.AreEqual(0f, (axialPosition + center) % parameters.LampSpacing, 0.0001f);
+                var expectedRotation = vertical ? Quaternion.LookRotation(Vector3.right) : Quaternion.identity;
+                Assert.Less(Quaternion.Angle(expectedRotation, lamp.localRotation), 0.001f);
             }
         }
 
         [Test]
-        public void Place_ThreeAndFourWayIntersectionsGetLightAndOppositeSign()
+        public void Place_FourWayIntersectionGetsFourCornerTrafficLights()
         {
-            var data = new CityData(11, 5, 5);
-            SetRoad(data, 2, 2, 15);
-            SetRoad(data, 3, 3, 7);
-            SetRoad(data, 1, 1, 6);
+            var data = new CityData(11, 3, 3);
+            SetRoad(data, 1, 1, 15);
 
             var count = PropPlacer.Place(data, parameters, new System.Random(11), parent.transform);
 
             Assert.AreEqual(4, count);
-            Assert.AreEqual(2, GetCategory(parent.transform, "TrafficLights").childCount);
-            Assert.AreEqual(2, GetCategory(parent.transform, "Signs").childCount);
-            var light = GetCategory(parent.transform, "TrafficLights").GetChild(0);
-            var sign = GetCategory(parent.transform, "Signs").GetChild(0);
-            Assert.AreEqual(2f * PropPlacer.IntersectionOffset, (light.localPosition - sign.localPosition).magnitude * Mathf.Sqrt(0.5f), 0.0001f);
+            var lights = GetCategory(parent.transform, "TrafficLights");
+            Assert.AreEqual(4, lights.childCount);
+            Assert.AreEqual(0, GetCategory(parent.transform, "Signs").childCount);
+            Assert.Less(Quaternion.Angle(Quaternion.identity, lights.GetChild(0).localRotation), 0.001f);
+        }
+
+        [Test]
+        public void Place_TJunctionAlternatesTrafficLightAndSecondarySign()
+        {
+            var data = new CityData(12, 5, 5);
+            SetRoad(data, 2, 2, 7);
+            SetRoad(data, 1, 2, 11);
+
+            var count = PropPlacer.Place(data, parameters, new System.Random(12), parent.transform);
+
+            Assert.AreEqual(2, count);
+            var lights = GetCategory(parent.transform, "TrafficLights");
+            var signs = GetCategory(parent.transform, "Signs");
+            Assert.AreEqual(1, lights.childCount);
+            Assert.AreEqual(1, signs.childCount);
+            var expectedLightRotation = Quaternion.Euler(0f, 135f, 0f) * Quaternion.LookRotation(Vector3.right);
+            var expectedSignRotation = Quaternion.Euler(0f, 270f, 0f) * Quaternion.LookRotation(Vector3.forward);
+            Assert.Less(Quaternion.Angle(expectedLightRotation, lights.GetChild(0).localRotation), 0.001f);
+            Assert.Less(Quaternion.Angle(expectedSignRotation, signs.GetChild(0).localRotation), 0.001f);
+        }
+
+        [Test]
+        public void Place_DeadEndGetsSignFacingEnteringCar()
+        {
+            var data = new CityData(13, 3, 3);
+            SetRoad(data, 1, 1, 8);
+
+            var count = PropPlacer.Place(data, parameters, new System.Random(13), parent.transform);
+
+            Assert.AreEqual(1, count);
+            Assert.AreEqual(0, GetCategory(parent.transform, "TrafficLights").childCount);
+            var signs = GetCategory(parent.transform, "Signs");
+            Assert.AreEqual(1, signs.childCount);
+            var expectedRotation = Quaternion.Euler(0f, 270f, 0f) * Quaternion.LookRotation(Vector3.left);
+            Assert.Less(Quaternion.Angle(expectedRotation, signs.GetChild(0).localRotation), 0.001f);
+        }
+
+        [Test]
+        public void Place_BendStreetLightsFollowCombinedCoordinateSpacing()
+        {
+            var data = new CityData(14, 5, 5);
+            SetRoad(data, 0, 0, 3);
+            SetRoad(data, 1, 0, 6);
+            SetRoad(data, 0, 1, 9);
+            SetRoad(data, 3, 0, 12);
+
+            var count = PropPlacer.Place(data, parameters, new System.Random(14), parent.transform);
+
+            Assert.AreEqual(2, count);
+            var lamps = GetCategory(parent.transform, "StreetLights");
+            Assert.AreEqual(2, lamps.childCount);
+            StringAssert.StartsWith("StreetLights (0, 0)", lamps.GetChild(0).name);
+            StringAssert.StartsWith("StreetLights (3, 0)", lamps.GetChild(1).name);
         }
 
         [Test]
