@@ -1,0 +1,60 @@
+{
+    "results": [
+        {
+            "width": 16,
+            "height": 16,
+            "seed": 54321,
+            "generationMilliseconds": 18.7651,
+            "warmupFrames": 60,
+            "sampleFrames": 180,
+            "averageFrameMilliseconds": 8.073537219833169,
+            "averageFps": 123.86144669568563,
+            "medianFrameMilliseconds": 7.874801754951477,
+            "minimumFps": 67.87438096354858,
+            "sceneObjects": 492,
+            "meshRenderers": 243
+        },
+        {
+            "width": 32,
+            "height": 32,
+            "seed": 54321,
+            "generationMilliseconds": 63.0001,
+            "warmupFrames": 60,
+            "sampleFrames": 180,
+            "averageFrameMilliseconds": 10.104582189685769,
+            "averageFps": 98.96500233535119,
+            "medianFrameMilliseconds": 9.830499067902565,
+            "minimumFps": 53.26655705867745,
+            "sceneObjects": 1924,
+            "meshRenderers": 959
+        },
+        {
+            "width": 64,
+            "height": 64,
+            "seed": 54321,
+            "generationMilliseconds": 240.07410000000002,
+            "warmupFrames": 60,
+            "sampleFrames": 180,
+            "averageFrameMilliseconds": 19.568551761201687,
+            "averageFps": 51.102402068541788,
+            "medianFrameMilliseconds": 18.862705677747728,
+            "minimumFps": 29.001143686872234,
+            "sceneObjects": 7826,
+            "meshRenderers": 3910
+        },
+        {
+            "width": 96,
+            "height": 96,
+            "seed": 54321,
+            "generationMilliseconds": 579.0908000000001,
+            "warmupFrames": 60,
+            "sampleFrames": 180,
+            "averageFrameMilliseconds": 34.199713791410129,
+            "averageFps": 29.240010781937249,
+            "medianFrameMilliseconds": 32.662104815244678,
+            "minimumFps": 18.41244099571535,
+            "sceneObjects": 17694,
+            "meshRenderers": 8844
+        }
+    ]
+}

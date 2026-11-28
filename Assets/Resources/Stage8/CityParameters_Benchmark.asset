@@ -1,0 +1,124 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecc33a80ee6ecc24c8d8fdbd67afc568, type: 3}
+  m_Name: CityParameters_Benchmark
+  m_EditorClassIdentifier: CityGeneration::CityGeneration.Core.CityParameters
+  seed: 54321
+  width: 64
+  height: 64
+  blockSize: 6
+  roadSkipChance: 0.12
+  buildingDensity: 0.85
+  treeDensity: 0.4
+  lampSpacing: 4
+  enableStaticBatching: 1
+  straightRoadPrefabs:
+  - {fileID: 9077874704311802582, guid: ec05c57023a93a64f9f734b794b50d06, type: 3}
+  bendRoadPrefabs:
+  - {fileID: 7274066250236972952, guid: 43053cbd099688a439bc01c5b43e11d0, type: 3}
+  tJunctionRoadPrefabs:
+  - {fileID: 8330352099696919522, guid: d2f203923e26eaa4b8aa4cb643961d0d, type: 3}
+  crossroadPrefabs:
+  - {fileID: 6463362890939254607, guid: 87b12cb65dcdb1a45874595816c0db91, type: 3}
+  deadEndRoadPrefabs:
+  - {fileID: 2708804147691744839, guid: 7b4235cc418958e4dae16426acbb29e0, type: 3}
+  commercialBuildingPrefabs:
+  - {fileID: 6726668372724444816, guid: 93437b1dabf219644a77cf343aeb2618, type: 3}
+  - {fileID: 6162614719403281410, guid: 8de7aa47abe59264ca1595e9c98e1632, type: 3}
+  - {fileID: 5258531545482132220, guid: 5d37aa194a534f34bac070331d332874, type: 3}
+  - {fileID: 2182331708554336765, guid: 6f372ef937e74c6429615692214da5a0, type: 3}
+  - {fileID: 1105035220315016031, guid: a2f04ead1d4b934439e35ba5858f5292, type: 3}
+  - {fileID: 7462222380935537577, guid: e7476250c01c29346a949b68076aae5c, type: 3}
+  - {fileID: 7540431395063476062, guid: 187250dca394fde4db5e391bc90b9cf4, type: 3}
+  - {fileID: 1644527980351436710, guid: 4c5f019672321c24da09b6e0024a6065, type: 3}
+  - {fileID: 8773241449522665412, guid: 8d913947ee2f103478a88ac6b667dfe1, type: 3}
+  - {fileID: 2337342153634409985, guid: c9826a2e88defcc4087485bf082734ac, type: 3}
+  - {fileID: 6877580201808135218, guid: efc4c48750e48d440b94610a7b148c85, type: 3}
+  - {fileID: 747114039185752592, guid: d70a0d18af8baa1428a37bcd74f78686, type: 3}
+  - {fileID: 6892901120695838241, guid: ae955583e7cf08442b0677b88c8d375e, type: 3}
+  - {fileID: 3646587358669576030, guid: a3204864303cae04bbd94511396f0777, type: 3}
+  - {fileID: 5003395667556106433, guid: 0a4976807932d6747a09609dfa7ee76a, type: 3}
+  - {fileID: 7654850377110601676, guid: e725799e28ea8f648b696e3afc65bebc, type: 3}
+  - {fileID: 5643073004190417164, guid: 780a6648d4c6d7246aff01ed8e9bd206, type: 3}
+  - {fileID: 7040221788729236363, guid: facefe5e8a858f24f9b80a7abeeabd09, type: 3}
+  - {fileID: 1545415942307632577, guid: e79b7096ee8c41744a733e4f8d6e6986, type: 3}
+  - {fileID: 8577350306886960751, guid: 61923dc42a3fbcf428a82c17caf12a9e, type: 3}
+  - {fileID: 4048683776672069362, guid: 24a89a517b3236543955fef4c9f3088e, type: 3}
+  - {fileID: 1533134625568117544, guid: f272eacedea9eaf46b53372a749ea63e, type: 3}
+  - {fileID: 3673719251543167846, guid: e9cb11e1da4be434a9fe2baf177b6717, type: 3}
+  - {fileID: 1238442465125111735, guid: 6389eeb61310e1b458480b23bd39a149, type: 3}
+  - {fileID: 859552745451841592, guid: fd71dda53929e954e9fb99f3221710ea, type: 3}
+  - {fileID: 1065408616622967338, guid: ba997981e205d564b890cfe1c9b81a15, type: 3}
+  - {fileID: 7103537246170912321, guid: a66f0123fbef6b94abdda6108698efd8, type: 3}
+  - {fileID: 1969997349682496782, guid: e409f9c5a8c9cf2428e90c92a9b307a6, type: 3}
+  - {fileID: 3426960125479731599, guid: 2142f2c3205f3b747bef9bb61a15871b, type: 3}
+  - {fileID: 2735770588659146619, guid: cb0db8f3ae75e5b4e9ff5e4b3346f2c2, type: 3}
+  - {fileID: 2116949153587942812, guid: 29a0f6e8a7305774ba3179b0f2d45306, type: 3}
+  - {fileID: 6324665674673470217, guid: 76d69cb188f72c54e90b0279a32457ac, type: 3}
+  - {fileID: 574727511163082943, guid: 2be5c59a5a021c24da1f102b2e8dddd1, type: 3}
+  - {fileID: 3979595461686231002, guid: a9cb6f0791c0b414f9d952cd91732767, type: 3}
+  - {fileID: 5619959571391551854, guid: 60f7d35fc2603f347a8e3ffdc47762c4, type: 3}
+  industrialBuildingPrefabs:
+  - {fileID: 5843865396651596236, guid: 70a7a15c4d6fc5d4fb857e0e1e635915, type: 3}
+  - {fileID: 1379100798964899611, guid: e2e8c813b8863f34e945de0f9199a61f, type: 3}
+  - {fileID: 5905490095389723948, guid: 2ce85da3ce9755445991813a02c59511, type: 3}
+  - {fileID: 3757852090596415841, guid: 121a85a6e1f967446807d3d79cce932a, type: 3}
+  - {fileID: 1545855633484085316, guid: f16c52e9ff904e74b9232890aae7539c, type: 3}
+  - {fileID: 6047852851897839348, guid: ef7516b3a2ba3164e91d2767e86cd9c9, type: 3}
+  - {fileID: 889217847059590425, guid: 81fd429821d8b3f42b918f2dfc8ada25, type: 3}
+  - {fileID: 8009610358440324831, guid: a189aed2aa8183946bc2880fee998771, type: 3}
+  - {fileID: 3224330647803353576, guid: c69063300a2952b4dbf87c25c189e871, type: 3}
+  - {fileID: 5353381515644742732, guid: e4ca184c6db6c254a8ab261e97caca0d, type: 3}
+  - {fileID: 3673680076101861528, guid: 9f50c0a1923d5374198338eafa78bece, type: 3}
+  - {fileID: 3173905318626536780, guid: f95929f89dace1040a98b22e15f57eb3, type: 3}
+  - {fileID: 3945610568572619377, guid: 3048b084c1514e14e9596bb333760c5d, type: 3}
+  - {fileID: 6808433489825480717, guid: e7277445843f7834e8105b82b0d47d8f, type: 3}
+  - {fileID: 2376626835929827628, guid: 07910da7b0a03b040a7a759dd5024ea1, type: 3}
+  - {fileID: 4200671951107276038, guid: 9d0c14cf28a57d242978d682d4713957, type: 3}
+  - {fileID: 3819777701736743100, guid: 0cd86b9c922552448b67f97b1e0d0530, type: 3}
+  - {fileID: 3109306176696851672, guid: fc2fd4f5b9cbbe143a8106bc24f865c7, type: 3}
+  - {fileID: 227959339793151940, guid: fe98e76080833864e85cd0088c9eb6be, type: 3}
+  - {fileID: 4057410712593261731, guid: adcb42c57219b5d44ac35e30581b4f38, type: 3}
+  suburbanBuildingPrefabs:
+  - {fileID: 8611436172478143616, guid: 6e57bff2aa284e143b4d20c6bead2f46, type: 3}
+  - {fileID: 8331295708814875527, guid: 07e03307ac8cd7f4a9d7a81b64fd183b, type: 3}
+  - {fileID: 481921610353277291, guid: ec6449875342a7347a263d741a4c61c2, type: 3}
+  - {fileID: 3188484535252407102, guid: f86a155b419b1e84cb031ecd303553c4, type: 3}
+  - {fileID: 8189888618577307401, guid: 85233f805e2e20845bcd9fbe17e0819b, type: 3}
+  - {fileID: 2133724731136890237, guid: 3b0c12a7ee2826843911b2f53b16fb69, type: 3}
+  - {fileID: 5320836784816749931, guid: 12eec669160fd794c81f22f1b0999bb6, type: 3}
+  - {fileID: 4014049030176803650, guid: 68619182a8733834fa155d8ee7c8ed28, type: 3}
+  - {fileID: 3114115488253819311, guid: f3ab5567a41f83d4bae1be3a21c1b58b, type: 3}
+  - {fileID: 2015266205820971211, guid: b001320f800fbc04fbbe5faf39d5ce73, type: 3}
+  - {fileID: 5519259688586759206, guid: babc610c8dfb03842a600cf287667dd3, type: 3}
+  - {fileID: 7352890877715349339, guid: 9e20a016adedde7409a20117981592f2, type: 3}
+  - {fileID: 9113392426927514325, guid: 50dd5df60c7da4e49b4f7a01265dc0de, type: 3}
+  - {fileID: 2866345361749738491, guid: 131ad97fc92ac194f8115dad8366721b, type: 3}
+  - {fileID: 6106031835145608025, guid: 41ef748026f3ae64d9fd39c621b05aa8, type: 3}
+  - {fileID: 6512532424572444200, guid: 211deeb23c65f8348894cd755b96e6fe, type: 3}
+  - {fileID: 3380528664081408438, guid: 7fc40a7e2d0ec32459e773e130992aa4, type: 3}
+  - {fileID: 5358970055544652566, guid: 6b100074eac92194f8362a9d72453d6f, type: 3}
+  - {fileID: 7631899796387720713, guid: b79afbac4a2296e4bb612978171eff4c, type: 3}
+  - {fileID: 328949813252789362, guid: 103ae18b50f7ff743900ff09edfebcfd, type: 3}
+  - {fileID: 103174143570805503, guid: 3049a0b18aee22e409f4233ba2852e6a, type: 3}
+  treePrefabs:
+  - {fileID: 5785483049090083937, guid: 5a4d392d67bb46242bf10fb241523b92, type: 3}
+  - {fileID: 4046535416051394524, guid: 315a24cda95da3c448449ad363bbf501, type: 3}
+  lampPrefabs:
+  - {fileID: 8088024250623127126, guid: f9fbbe0dccae79448b3145d999324f93, type: 3}
+  trafficLightPrefabs:
+  - {fileID: 6198376125528534918, guid: 67b326dfba118a5479dea3ec2a5310c9, type: 3}
+  signPrefabs:
+  - {fileID: 5664721267104908366, guid: 9baf64f38a476e74bb864ec35914ba9a, type: 3}
+  - {fileID: 2820518486886133107, guid: 5ac99048472f8a24da2b553bfcf13257, type: 3}
+  - {fileID: 4303659847791454610, guid: 18ca4bc338e534045abff158ec1b23d7, type: 3}
+  - {fileID: 4443637839414816494, guid: a3869554cca455940aa5e22bf4321d2d, type: 3}

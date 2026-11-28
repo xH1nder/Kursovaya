@@ -6,8 +6,8 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/Stage7_Optimized.unity
-    guid: 7f05bae2883643444a7c8ac75b2ab184
+    path: Assets/Scenes/Stage8_Validation.unity
+    guid: c427e5081ddfc0243b79e3ade262b4b4
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

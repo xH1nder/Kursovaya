@@ -1,0 +1,52 @@
+{
+    "results": [
+        {
+            "preset": "CityParameters_Small",
+            "width": 16,
+            "height": 16,
+            "seed": 2026,
+            "generationMilliseconds": 18.2578,
+            "roadCells": 87,
+            "buildingCells": 90,
+            "sceneObjects": 532,
+            "meshRenderers": 263,
+            "staticBatchedRenderers": 263
+        },
+        {
+            "preset": "CityParameters_Medium",
+            "width": 32,
+            "height": 32,
+            "seed": 12345,
+            "generationMilliseconds": 65.73400000000001,
+            "roadCells": 285,
+            "buildingCells": 368,
+            "sceneObjects": 1854,
+            "meshRenderers": 924,
+            "staticBatchedRenderers": 924
+        },
+        {
+            "preset": "CityParameters_Large",
+            "width": 64,
+            "height": 64,
+            "seed": 54321,
+            "generationMilliseconds": 271.0202,
+            "roadCells": 1241,
+            "buildingCells": 1512,
+            "sceneObjects": 7826,
+            "meshRenderers": 3910,
+            "staticBatchedRenderers": 3910
+        },
+        {
+            "preset": "CityParameters_ExtraLarge_96",
+            "width": 96,
+            "height": 96,
+            "seed": 54321,
+            "generationMilliseconds": 615.9152,
+            "roadCells": 2704,
+            "buildingCells": 3405,
+            "sceneObjects": 17694,
+            "meshRenderers": 8844,
+            "staticBatchedRenderers": 8844
+        }
+    ]
+}
