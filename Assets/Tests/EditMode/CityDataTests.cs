@@ -54,5 +54,18 @@ namespace CityGeneration.Tests
             right.Cells[0, 0].BlockId = 1;
             Assert.IsFalse(left.ContentEquals(right));
         }
+
+        [Test]
+        public void ContentEquals_ComparesSelectedBuildingPrefab()
+        {
+            var left = new CityData(42, 1, 1);
+            var right = new CityData(42, 1, 1);
+            left.Cells[0, 0].BuildingPrefabIndex = 2;
+            right.Cells[0, 0].BuildingPrefabIndex = 2;
+            Assert.IsTrue(left.ContentEquals(right));
+
+            right.Cells[0, 0].BuildingPrefabIndex = 3;
+            Assert.IsFalse(left.ContentEquals(right));
+        }
     }
 }

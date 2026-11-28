@@ -15,7 +15,8 @@ namespace CityGeneration.Core
         private readonly List<ICityGenerationStage> generationStages = new()
         {
             new CityGeneration.Roads.RoadNetworkGenerator(),
-            new CityGeneration.Blocks.CityBlockGenerator()
+            new CityGeneration.Blocks.CityBlockGenerator(),
+            new CityGeneration.Buildings.CityBuildingGenerator()
         };
 
         public CityData CurrentData { get; private set; }
@@ -44,7 +45,9 @@ namespace CityGeneration.Core
 
             var roadCount = CityGeneration.Roads.RoadTilePlacer.Place(
                 CurrentData, parameters, random, GeneratedCity);
-            Debug.Log($"[CityGenerator] Created city: {parameters.Width} x {parameters.Height}, seed {parameters.Seed}, stages {generationStages.Count}, road tiles {roadCount}, blocks {CurrentData.Blocks.Count}.");
+            var buildingCount = CityGeneration.Buildings.BuildingPlacer.Place(
+                CurrentData, parameters, random, GeneratedCity);
+            Debug.Log($"[CityGenerator] Created city: {parameters.Width} x {parameters.Height}, seed {parameters.Seed}, stages {generationStages.Count}, road tiles {roadCount}, blocks {CurrentData.Blocks.Count}, buildings {buildingCount}.");
             return CurrentData;
         }
 

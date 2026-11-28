@@ -39,6 +39,7 @@ namespace CityGeneration.Core
         public float DistanceToCenter { get; set; }
         public DistrictType District { get; set; } = DistrictType.None;
         public int BlockId { get; set; } = -1;
+        public int BuildingPrefabIndex { get; set; } = -1;
 
         public CityCell Clone()
         {
@@ -49,7 +50,8 @@ namespace CityGeneration.Core
                 RoadMask = RoadMask,
                 DistanceToCenter = DistanceToCenter,
                 District = District,
-                BlockId = BlockId
+                BlockId = BlockId,
+                BuildingPrefabIndex = BuildingPrefabIndex
             };
         }
     }

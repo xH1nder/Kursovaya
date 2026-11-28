@@ -63,6 +63,7 @@ namespace CityGeneration.Core
                     left.RoadMask != right.RoadMask ||
                     left.District != right.District ||
                     left.BlockId != right.BlockId ||
+                    left.BuildingPrefabIndex != right.BuildingPrefabIndex ||
                     !left.DistanceToCenter.Equals(right.DistanceToCenter))
                     return false;
             }
