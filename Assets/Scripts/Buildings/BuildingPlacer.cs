@@ -28,6 +28,8 @@ namespace CityGeneration.Buildings
             var buildingsRoot = new GameObject("Buildings").transform;
             buildingsRoot.SetParent(parent, false);
             var center = new Vector3((data.Width - 1) * 0.5f, 0f, (data.Height - 1) * 0.5f);
+            var commercialOptions = CreateOptions(parameters, DistrictType.Commercial);
+            var suburbanOptions = CreateOptions(parameters, DistrictType.Suburban);
             var placedCount = 0;
 
             for (var x = 0; x < data.Width; x++)
@@ -37,7 +39,10 @@ namespace CityGeneration.Buildings
                 if (cell.Type != CellType.Building)
                     continue;
 
-                var options = CreateOptions(parameters, cell.District);
+                // Metadata and option lists are cached once per city instead of once per plot.
+                var options = cell.District == DistrictType.Suburban
+                    ? suburbanOptions
+                    : commercialOptions;
                 if (options.Count == 0)
                     continue;
 

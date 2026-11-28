@@ -1,0 +1,4 @@
+Preset;Width;Height;Seed;GenerationMs;RoadCells;BuildingCells;SceneObjects;MeshRenderers;StaticBatchedRenderers
+CityParameters_Small;16;16;2026;28.315;87;90;532;263;263
+CityParameters_Medium;32;32;12345;72.729;285;368;1854;924;924
+CityParameters_Large;64;64;54321;324.587;1241;1512;7826;3910;3910

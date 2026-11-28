@@ -29,6 +29,7 @@ namespace CityGeneration.Core
         public CityParameters Parameters { get => parameters; set => parameters = value; }
         public Transform Ground { get => ground; set => ground = value; }
         public bool ShowCellGizmos { get => showCellGizmos; set => showCellGizmos = value; }
+        public int LastStaticBatchedRenderers { get; private set; }
 
         [ContextMenu("Generate")]
         public CityData Generate()
@@ -56,7 +57,9 @@ namespace CityGeneration.Core
                 CurrentData, parameters, random, GeneratedCity);
             var propCount = CityGeneration.Props.PropPlacer.Place(
                 CurrentData, parameters, random, GeneratedCity);
-            Debug.Log($"[CityGenerator] Created city: {parameters.Width} x {parameters.Height}, seed {parameters.Seed}, stages {generationStages.Count}, road tiles {roadCount}, blocks {CurrentData.Blocks.Count}, buildings {buildingCount}, city objects {propCount}.");
+            LastStaticBatchedRenderers = CityGeneration.Optimization.CityOptimizer.ApplyStaticBatching(
+                GeneratedCity, parameters.EnableStaticBatching);
+            Debug.Log($"[CityGenerator] Created city: {parameters.Width} x {parameters.Height}, seed {parameters.Seed}, stages {generationStages.Count}, road tiles {roadCount}, blocks {CurrentData.Blocks.Count}, buildings {buildingCount}, city objects {propCount}, static-batched renderers {LastStaticBatchedRenderers}.");
             return CurrentData;
         }
 

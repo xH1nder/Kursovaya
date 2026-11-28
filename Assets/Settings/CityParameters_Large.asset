@@ -20,6 +20,7 @@ MonoBehaviour:
   buildingDensity: 0.85
   treeDensity: 0.4
   lampSpacing: 4
+  enableStaticBatching: 1
   straightRoadPrefabs:
   - {fileID: 9077874704311802582, guid: ec05c57023a93a64f9f734b794b50d06, type: 3}
   bendRoadPrefabs:

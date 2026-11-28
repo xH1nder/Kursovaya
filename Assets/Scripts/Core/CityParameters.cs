@@ -19,6 +19,9 @@ namespace CityGeneration.Core
         [Range(0f, 1f)] [SerializeField] private float treeDensity = 0.35f;
         [Min(1)] [SerializeField] private int lampSpacing = 4;
 
+        [Header("Optimization")]
+        [SerializeField] private bool enableStaticBatching = true;
+
         [Header("Road prefabs")]
         [SerializeField] private List<GameObject> straightRoadPrefabs = new();
         [SerializeField] private List<GameObject> bendRoadPrefabs = new();
@@ -45,6 +48,7 @@ namespace CityGeneration.Core
         public float BuildingDensity { get => buildingDensity; set => buildingDensity = value; }
         public float TreeDensity { get => treeDensity; set => treeDensity = value; }
         public int LampSpacing { get => lampSpacing; set => lampSpacing = value; }
+        public bool EnableStaticBatching { get => enableStaticBatching; set => enableStaticBatching = value; }
 
         public IReadOnlyList<GameObject> StraightRoadPrefabs => straightRoadPrefabs;
         public IReadOnlyList<GameObject> BendRoadPrefabs => bendRoadPrefabs;

@@ -266,7 +266,7 @@ namespace CityGeneration.Editor
             EditorApplication.delayCall += () =>
             {
                 if (EditorApplication.isPlayingOrWillChangePlaymode ||
-                    EditorPrefs.GetBool("CityGeneration.Stage6Setup.Completed.v4", false))
+                    EditorPrefs.GetBool("CityGeneration.Stage6Setup.Completed.v5", false))
                     return;
                 Stage6Setup.Build();
             };
