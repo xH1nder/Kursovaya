@@ -22,10 +22,10 @@ namespace CityGeneration.Tests
 
         [TestCase(1, RoadTileKind.DeadEnd, 90f)]
         [TestCase(2, RoadTileKind.DeadEnd, 180f)]
-        [TestCase(3, RoadTileKind.Bend, 270f)]
+        [TestCase(3, RoadTileKind.Bend, 0f)]
         [TestCase(4, RoadTileKind.DeadEnd, 270f)]
         [TestCase(5, RoadTileKind.Straight, 90f)]
-        [TestCase(6, RoadTileKind.Bend, 0f)]
+        [TestCase(6, RoadTileKind.Bend, 90f)]
         [TestCase(7, RoadTileKind.TJunction, 90f)]
         [TestCase(8, RoadTileKind.DeadEnd, 0f)]
         [TestCase(10, RoadTileKind.Straight, 0f)]
@@ -38,6 +38,17 @@ namespace CityGeneration.Tests
             var tile = RoadTileCatalog.Resolve(mask);
             Assert.AreEqual(kind, tile.Kind);
             Assert.AreEqual(rotation, tile.Rotation);
+        }
+
+        [TestCase(3, 0f)]
+        [TestCase(6, 90f)]
+        [TestCase(9, 270f)]
+        [TestCase(12, 180f)]
+        public void Catalog_BendsUseAdditionalQuarterTurn(int mask, float expectedRotation)
+        {
+            var tile = RoadTileCatalog.Resolve(mask);
+            Assert.AreEqual(RoadTileKind.Bend, tile.Kind);
+            Assert.AreEqual(expectedRotation, tile.Rotation);
         }
 
         [Test]
@@ -53,7 +64,7 @@ namespace CityGeneration.Tests
                         baseMask = 10;
                         break;
                     case RoadTileKind.Bend:
-                        baseMask = 6;
+                        baseMask = 3;
                         break;
                     case RoadTileKind.TJunction:
                         baseMask = 11;
