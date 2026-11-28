@@ -20,19 +20,53 @@ namespace CityGeneration.Tests
             }
         }
 
-        [TestCase(1, RoadTileKind.DeadEnd, 0f)]
-        [TestCase(3, RoadTileKind.Bend, 0f)]
-        [TestCase(5, RoadTileKind.Straight, 0f)]
-        [TestCase(6, RoadTileKind.Bend, 90f)]
-        [TestCase(10, RoadTileKind.Straight, 90f)]
-        [TestCase(11, RoadTileKind.TJunction, 0f)]
-        [TestCase(14, RoadTileKind.TJunction, 180f)]
+        [TestCase(1, RoadTileKind.DeadEnd, 270f)]
+        [TestCase(3, RoadTileKind.Bend, 270f)]
+        [TestCase(5, RoadTileKind.Straight, 90f)]
+        [TestCase(6, RoadTileKind.Bend, 0f)]
+        [TestCase(10, RoadTileKind.Straight, 0f)]
+        [TestCase(11, RoadTileKind.TJunction, 270f)]
+        [TestCase(14, RoadTileKind.TJunction, 90f)]
         [TestCase(15, RoadTileKind.Crossroad, 0f)]
         public void Catalog_MapsMaskToExpectedTile(int mask, RoadTileKind kind, float rotation)
         {
             var tile = RoadTileCatalog.Resolve(mask);
             Assert.AreEqual(kind, tile.Kind);
             Assert.AreEqual(rotation, tile.Rotation);
+        }
+
+        [Test]
+        public void Catalog_RotationsMatchKenneyPrefabConnections()
+        {
+            for (var mask = 1; mask < 16; mask++)
+            {
+                var tile = RoadTileCatalog.Resolve(mask);
+                int baseMask;
+                switch (tile.Kind)
+                {
+                    case RoadTileKind.Straight:
+                        baseMask = 10;
+                        break;
+                    case RoadTileKind.Bend:
+                        baseMask = 6;
+                        break;
+                    case RoadTileKind.TJunction:
+                        baseMask = 7;
+                        break;
+                    case RoadTileKind.Crossroad:
+                        baseMask = 15;
+                        break;
+                    case RoadTileKind.DeadEnd:
+                        baseMask = 2;
+                        break;
+                    default:
+                        throw new AssertionException($"Unexpected tile kind {tile.Kind}.");
+                }
+
+                var quarterTurns = Mathf.RoundToInt(tile.Rotation / 90f);
+                var rotatedMask = ((baseMask << quarterTurns) | (baseMask >> (4 - quarterTurns))) & 15;
+                Assert.AreEqual(mask, rotatedMask, $"Incorrect prefab rotation for mask {mask}.");
+            }
         }
 
         [Test]
