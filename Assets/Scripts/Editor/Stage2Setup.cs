@@ -13,7 +13,7 @@ namespace CityGeneration.Editor
     public static class Stage2Setup
     {
         private const string ScenePath = "Assets/Scenes/Stage2_Roads.unity";
-        private const string CompletionKey = "CityGeneration.Stage2Setup.Completed.v2";
+        private const string CompletionKey = "CityGeneration.Stage2Setup.Completed.v3";
 
         [MenuItem("Coursework/Stage 2/Build Road Network And Run Tests")]
         public static void Build()
@@ -325,7 +325,7 @@ namespace CityGeneration.Editor
             EditorApplication.delayCall += () =>
             {
                 if (EditorApplication.isPlayingOrWillChangePlaymode ||
-                    EditorPrefs.GetBool("CityGeneration.Stage2Setup.Completed.v2", false))
+                    EditorPrefs.GetBool("CityGeneration.Stage2Setup.Completed.v3", false))
                     return;
                 Stage2Setup.Build();
             };

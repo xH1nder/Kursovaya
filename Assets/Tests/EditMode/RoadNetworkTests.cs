@@ -20,10 +20,13 @@ namespace CityGeneration.Tests
             }
         }
 
-        [TestCase(1, RoadTileKind.DeadEnd, 270f)]
+        [TestCase(1, RoadTileKind.DeadEnd, 90f)]
+        [TestCase(2, RoadTileKind.DeadEnd, 180f)]
         [TestCase(3, RoadTileKind.Bend, 270f)]
+        [TestCase(4, RoadTileKind.DeadEnd, 270f)]
         [TestCase(5, RoadTileKind.Straight, 90f)]
         [TestCase(6, RoadTileKind.Bend, 0f)]
+        [TestCase(8, RoadTileKind.DeadEnd, 0f)]
         [TestCase(10, RoadTileKind.Straight, 0f)]
         [TestCase(11, RoadTileKind.TJunction, 270f)]
         [TestCase(14, RoadTileKind.TJunction, 90f)]
@@ -57,7 +60,7 @@ namespace CityGeneration.Tests
                         baseMask = 15;
                         break;
                     case RoadTileKind.DeadEnd:
-                        baseMask = 2;
+                        baseMask = 8;
                         break;
                     default:
                         throw new AssertionException($"Unexpected tile kind {tile.Kind}.");
