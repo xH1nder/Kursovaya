@@ -3,6 +3,7 @@
   "rootNamespace": "CityGeneration.Tests",
   "references": [
     "CityGeneration",
+    "CityGeneration.Editor",
     "UnityEngine.TestRunner",
     "UnityEditor.TestRunner"
   ],

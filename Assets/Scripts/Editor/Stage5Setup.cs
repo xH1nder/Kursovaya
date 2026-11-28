@@ -11,7 +11,7 @@ namespace CityGeneration.Editor
 {
     public static class Stage5Setup
     {
-        private const string ScenePath = "Assets/Scenes/Stage5_Props.unity";
+        public const string ScenePath = "Assets/Scenes/Stage5_Props.unity";
         private const string CompletionKey = "CityGeneration.Stage5Setup.Completed.v4";
 
         [MenuItem("Coursework/Stage 5/Build City Objects And Run Tests")]
