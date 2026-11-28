@@ -26,10 +26,12 @@ namespace CityGeneration.Tests
         [TestCase(4, RoadTileKind.DeadEnd, 270f)]
         [TestCase(5, RoadTileKind.Straight, 90f)]
         [TestCase(6, RoadTileKind.Bend, 0f)]
+        [TestCase(7, RoadTileKind.TJunction, 90f)]
         [TestCase(8, RoadTileKind.DeadEnd, 0f)]
         [TestCase(10, RoadTileKind.Straight, 0f)]
-        [TestCase(11, RoadTileKind.TJunction, 270f)]
-        [TestCase(14, RoadTileKind.TJunction, 90f)]
+        [TestCase(11, RoadTileKind.TJunction, 0f)]
+        [TestCase(13, RoadTileKind.TJunction, 270f)]
+        [TestCase(14, RoadTileKind.TJunction, 180f)]
         [TestCase(15, RoadTileKind.Crossroad, 0f)]
         public void Catalog_MapsMaskToExpectedTile(int mask, RoadTileKind kind, float rotation)
         {
@@ -54,7 +56,7 @@ namespace CityGeneration.Tests
                         baseMask = 6;
                         break;
                     case RoadTileKind.TJunction:
-                        baseMask = 7;
+                        baseMask = 11;
                         break;
                     case RoadTileKind.Crossroad:
                         baseMask = 15;

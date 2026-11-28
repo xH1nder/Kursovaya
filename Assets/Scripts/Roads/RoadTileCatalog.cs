@@ -28,7 +28,7 @@ namespace CityGeneration.Roads
     /// Converts four road neighbours into a tile and a clockwise Y rotation.
     /// Bits: north = 1, east = 2, south = 4, west = 8.
     /// Kenney base prefab orientations: straight E+W, bend E+S,
-    /// T junction N+E+S, dead end W.
+    /// T junction N+E+W, dead end W.
     /// </summary>
     public static class RoadTileCatalog
     {
@@ -41,14 +41,14 @@ namespace CityGeneration.Roads
             [4] = new RoadTileDefinition(RoadTileKind.DeadEnd, 270f),
             [5] = new RoadTileDefinition(RoadTileKind.Straight, 90f),
             [6] = new RoadTileDefinition(RoadTileKind.Bend, 0f),
-            [7] = new RoadTileDefinition(RoadTileKind.TJunction, 0f),
+            [7] = new RoadTileDefinition(RoadTileKind.TJunction, 90f),
             [8] = new RoadTileDefinition(RoadTileKind.DeadEnd, 0f),
             [9] = new RoadTileDefinition(RoadTileKind.Bend, 180f),
             [10] = new RoadTileDefinition(RoadTileKind.Straight, 0f),
-            [11] = new RoadTileDefinition(RoadTileKind.TJunction, 270f),
+            [11] = new RoadTileDefinition(RoadTileKind.TJunction, 0f),
             [12] = new RoadTileDefinition(RoadTileKind.Bend, 90f),
-            [13] = new RoadTileDefinition(RoadTileKind.TJunction, 180f),
-            [14] = new RoadTileDefinition(RoadTileKind.TJunction, 90f),
+            [13] = new RoadTileDefinition(RoadTileKind.TJunction, 270f),
+            [14] = new RoadTileDefinition(RoadTileKind.TJunction, 180f),
             [15] = new RoadTileDefinition(RoadTileKind.Crossroad, 0f)
         };
 
