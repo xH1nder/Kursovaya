@@ -63,7 +63,8 @@ namespace CityGeneration.Buildings
 
         public static Quaternion GetRotation(RoadDirection direction)
         {
-            return Quaternion.LookRotation(GetDirection(direction), Vector3.up);
+            // Kenney building fronts point along local -Z, opposite to the road vector.
+            return Quaternion.LookRotation(-GetDirection(direction), Vector3.up);
         }
 
         private static List<BuildingOption> CreateOptions(CityParameters parameters, DistrictType district)

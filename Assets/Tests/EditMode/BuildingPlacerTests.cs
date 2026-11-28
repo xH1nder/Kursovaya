@@ -37,10 +37,10 @@ namespace CityGeneration.Tests
         [Test]
         public void GetRotation_FacesAllFourRoadDirections()
         {
-            AssertRotation(RoadDirection.North, 0f);
-            AssertRotation(RoadDirection.East, 90f);
-            AssertRotation(RoadDirection.South, 180f);
-            AssertRotation(RoadDirection.West, 270f);
+            AssertRotation(RoadDirection.North, 180f);
+            AssertRotation(RoadDirection.East, 270f);
+            AssertRotation(RoadDirection.South, 0f);
+            AssertRotation(RoadDirection.West, 90f);
         }
 
         [Test]
@@ -161,8 +161,19 @@ namespace CityGeneration.Tests
 
         private static void AssertRotation(RoadDirection direction, float expectedAngle)
         {
-            var actual = BuildingPlacer.GetRotation(direction).eulerAngles.y;
-            Assert.AreEqual(expectedAngle, actual, 0.001f);
+            var rotation = BuildingPlacer.GetRotation(direction);
+            Assert.AreEqual(expectedAngle, rotation.eulerAngles.y, 0.001f);
+
+            var expectedDirection = direction switch
+            {
+                RoadDirection.North => Vector3.forward,
+                RoadDirection.East => Vector3.right,
+                RoadDirection.South => Vector3.back,
+                RoadDirection.West => Vector3.left,
+                _ => Vector3.zero
+            };
+            var actualFront = rotation * Vector3.back;
+            Assert.Less((actualFront - expectedDirection).magnitude, 0.001f);
         }
     }
 }

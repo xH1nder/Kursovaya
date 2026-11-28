@@ -13,7 +13,7 @@ namespace CityGeneration.Editor
     public static class Stage4Setup
     {
         private const string ScenePath = "Assets/Scenes/Stage4_Buildings.unity";
-        private const string CompletionKey = "CityGeneration.Stage4Setup.Completed.v2";
+        private const string CompletionKey = "CityGeneration.Stage4Setup.Completed.v3";
 
         [MenuItem("Coursework/Stage 4/Build Buildings And Run Tests")]
         public static void Build()
@@ -268,7 +268,7 @@ namespace CityGeneration.Editor
             EditorApplication.delayCall += () =>
             {
                 if (EditorApplication.isPlayingOrWillChangePlaymode ||
-                    EditorPrefs.GetBool("CityGeneration.Stage4Setup.Completed.v2", false))
+                    EditorPrefs.GetBool("CityGeneration.Stage4Setup.Completed.v3", false))
                     return;
                 Stage4Setup.Build();
             };
