@@ -47,7 +47,9 @@ namespace CityGeneration.Core
                 CurrentData, parameters, random, GeneratedCity);
             var buildingCount = CityGeneration.Buildings.BuildingPlacer.Place(
                 CurrentData, parameters, random, GeneratedCity);
-            Debug.Log($"[CityGenerator] Created city: {parameters.Width} x {parameters.Height}, seed {parameters.Seed}, stages {generationStages.Count}, road tiles {roadCount}, blocks {CurrentData.Blocks.Count}, buildings {buildingCount}.");
+            var propCount = CityGeneration.Props.PropPlacer.Place(
+                CurrentData, parameters, random, GeneratedCity);
+            Debug.Log($"[CityGenerator] Created city: {parameters.Width} x {parameters.Height}, seed {parameters.Seed}, stages {generationStages.Count}, road tiles {roadCount}, blocks {CurrentData.Blocks.Count}, buildings {buildingCount}, city objects {propCount}.");
             return CurrentData;
         }
 

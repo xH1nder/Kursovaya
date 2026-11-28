@@ -42,6 +42,7 @@ namespace CityGeneration.Tests
             Assert.AreEqual(6, data.Height);
             Assert.NotNull(generator.GeneratedCity);
             Assert.AreEqual("GeneratedCity", generator.GeneratedCity.name);
+            Assert.NotNull(generator.GeneratedCity.Find("CityObjects"));
         }
 
         [Test]
