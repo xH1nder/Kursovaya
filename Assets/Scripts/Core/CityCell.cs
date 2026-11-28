@@ -33,6 +33,7 @@ namespace CityGeneration.Core
     {
         public CellType Type { get; set; } = CellType.Empty;
         public RoadDirection Facing { get; set; } = RoadDirection.None;
+        public int RoadMask { get; set; }
         public float DistanceToCenter { get; set; }
         public DistrictType District { get; set; } = DistrictType.None;
 
@@ -42,6 +43,7 @@ namespace CityGeneration.Core
             {
                 Type = Type,
                 Facing = Facing,
+                RoadMask = RoadMask,
                 DistanceToCenter = DistanceToCenter,
                 District = District
             };

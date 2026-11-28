@@ -9,7 +9,10 @@ namespace CityGeneration.Core
     {
         [SerializeField] private CityParameters parameters;
 
-        private readonly List<ICityGenerationStage> generationStages = new();
+        private readonly List<ICityGenerationStage> generationStages = new()
+        {
+            new CityGeneration.Roads.RoadNetworkGenerator()
+        };
 
         public CityData CurrentData { get; private set; }
         public Transform GeneratedCity { get; private set; }
@@ -34,7 +37,9 @@ namespace CityGeneration.Core
             foreach (var stage in generationStages)
                 stage.Execute(CurrentData, parameters, random);
 
-            Debug.Log($"[CityGenerator] Created data: {parameters.Width} x {parameters.Height}, seed {parameters.Seed}, stages {generationStages.Count}.");
+            var roadCount = CityGeneration.Roads.RoadTilePlacer.Place(
+                CurrentData, parameters, random, GeneratedCity);
+            Debug.Log($"[CityGenerator] Created city: {parameters.Width} x {parameters.Height}, seed {parameters.Seed}, stages {generationStages.Count}, road tiles {roadCount}.");
             return CurrentData;
         }
 

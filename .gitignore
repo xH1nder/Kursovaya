@@ -39,9 +39,13 @@ Assets/AssetStoreTools*
 Thumbs.db
 Desktop.ini
 
-# Build artifacts
+# Build artifacts, installers and source archives
 *.apk
 *.aab
 *.exe
 *.dll
 *.app
+*.msi
+*.zip
+*.rar
+*.7z

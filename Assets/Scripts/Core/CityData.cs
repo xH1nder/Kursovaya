@@ -58,6 +58,7 @@ namespace CityGeneration.Core
                 var right = other.Cells[x, y];
                 if (left.Type != right.Type ||
                     left.Facing != right.Facing ||
+                    left.RoadMask != right.RoadMask ||
                     left.District != right.District ||
                     !left.DistanceToCenter.Equals(right.DistanceToCenter))
                     return false;
