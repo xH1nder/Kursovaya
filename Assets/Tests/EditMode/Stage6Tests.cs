@@ -123,20 +123,26 @@ namespace CityGeneration.Tests
         }
 
         [Test]
+        public void OrbitCamera_FreeFlyNormalizesDiagonalMovementAndMovesVertically()
+        {
+            orbitCamera.SetFreeFly(true);
+            var start = cameraObject.transform.position;
+
+            orbitCamera.MoveFree(new Vector2(1f, 1f), 1f, 1f);
+            var offset = cameraObject.transform.position - start;
+
+            Assert.IsTrue(orbitCamera.IsFreeFlyEnabled);
+            Assert.AreEqual(orbitCamera.FreeMoveSpeed, offset.magnitude, 0.001f);
+            Assert.Greater(offset.y, 0f);
+
+            orbitCamera.SetFreeFly(false);
+            Assert.IsFalse(orbitCamera.IsFreeFlyEnabled);
+        }
+
+        [Test]
         public void RuntimePanel_BuildsControlsAndGeneratesCity()
         {
-            parameters = ScriptableObject.CreateInstance<CityParameters>();
-            parameters.Width = 8;
-            parameters.Height = 8;
-            parameters.BlockSize = 2;
-            generatorObject = new GameObject("Stage 6 Test Generator");
-            var generator = generatorObject.AddComponent<CityGenerator>();
-            generator.Parameters = parameters;
-            panelObject = new GameObject("Stage 6 Test Panel");
-            var panel = panelObject.AddComponent<CityRuntimePanel>();
-            panel.Configure(generator, new[] { parameters }, cameraObject.GetComponent<Camera>());
-
-            panel.BuildInterface();
+            var panel = CreateRuntimePanel(out var generator);
             panel.RegenerateCity();
 
             Assert.IsTrue(panel.IsReady);
@@ -146,6 +152,77 @@ namespace CityGeneration.Tests
             Assert.NotNull(generator.GeneratedCity);
             Assert.AreEqual(8, generator.CurrentData.Width);
             Assert.AreEqual(generator.transform, generator.GeneratedCity.parent);
+        }
+
+        [Test]
+        public void RuntimePanel_InterfaceVisibilityIncludesCameraHint()
+        {
+            var panel = CreateRuntimePanel(out _);
+            var hint = panel.Canvas.transform.Find("Camera Hint").gameObject;
+
+            panel.SetInterfaceVisible(false);
+            Assert.IsFalse(panel.IsInterfaceVisible);
+            Assert.IsFalse(panel.Canvas.gameObject.activeSelf);
+            Assert.IsFalse(hint.activeInHierarchy);
+
+            panel.SetInterfaceVisible(true);
+            Assert.IsTrue(panel.IsInterfaceVisible);
+            Assert.IsTrue(hint.activeInHierarchy);
+        }
+
+        [Test]
+        public void RuntimePanel_DimensionInputAllowsValuesAboveSliderMaximum()
+        {
+            var panel = CreateRuntimePanel(out _);
+            var widthSlider = panel.Canvas.transform.Find("Control Panel/Width")
+                .GetComponent<UnityEngine.UI.Slider>();
+
+            panel.WidthInput.text = "100000";
+            panel.HeightInput.text = "250";
+            panel.WidthInput.onEndEdit.Invoke(panel.WidthInput.text);
+            panel.HeightInput.onEndEdit.Invoke(panel.HeightInput.text);
+
+            Assert.AreEqual("100000", panel.WidthInput.text);
+            Assert.AreEqual("250", panel.HeightInput.text);
+            Assert.AreEqual(96f, widthSlider.value, 0.001f);
+            Assert.AreEqual(8, panel.EditableParameters.Width);
+
+            panel.ApplyControlsToParameters();
+            Assert.AreEqual(100000, panel.EditableParameters.Width);
+            Assert.AreEqual(250, panel.EditableParameters.Height);
+        }
+
+        [Test]
+        public void RuntimePanel_NegativeDimensionBecomesZeroAndGenerationUsesMinimumOne()
+        {
+            var panel = CreateRuntimePanel(out _);
+
+            panel.WidthInput.text = "0";
+            panel.HeightInput.text = "-25";
+            panel.HeightInput.onEndEdit.Invoke(panel.HeightInput.text);
+            Assert.AreEqual("0", panel.HeightInput.text);
+
+            panel.ApplyControlsToParameters();
+            Assert.AreEqual(1, panel.EditableParameters.Width);
+            Assert.AreEqual(1, panel.EditableParameters.Height);
+            Assert.AreEqual("1", panel.WidthInput.text);
+            Assert.AreEqual("1", panel.HeightInput.text);
+        }
+
+        private CityRuntimePanel CreateRuntimePanel(out CityGenerator generator)
+        {
+            parameters = ScriptableObject.CreateInstance<CityParameters>();
+            parameters.Width = 8;
+            parameters.Height = 8;
+            parameters.BlockSize = 2;
+            generatorObject = new GameObject("Stage 6 Test Generator");
+            generator = generatorObject.AddComponent<CityGenerator>();
+            generator.Parameters = parameters;
+            panelObject = new GameObject("Stage 6 Test Panel");
+            var panel = panelObject.AddComponent<CityRuntimePanel>();
+            panel.Configure(generator, new[] { parameters }, cameraObject.GetComponent<Camera>());
+            panel.BuildInterface();
+            return panel;
         }
     }
 }

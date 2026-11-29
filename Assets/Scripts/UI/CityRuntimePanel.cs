@@ -33,8 +33,8 @@ namespace CityGeneration.UI
         [SerializeField] private Slider buildingDensitySlider;
         [SerializeField] private Slider treeDensitySlider;
         [SerializeField] private Slider lampSpacingSlider;
-        [SerializeField] private Text widthValue;
-        [SerializeField] private Text heightValue;
+        [SerializeField] private InputField widthInput;
+        [SerializeField] private InputField heightInput;
         [SerializeField] private Text blockSizeValue;
         [SerializeField] private Text roadSkipValue;
         [SerializeField] private Text buildingDensityValue;
@@ -47,10 +47,15 @@ namespace CityGeneration.UI
         private bool ownsParameters;
 
         public bool IsReady => generator != null && canvas != null && seedInput != null &&
-                               widthSlider != null && presetDropdown != null && statusText != null;
+                               widthSlider != null && widthInput != null && heightInput != null &&
+                               presetDropdown != null && statusText != null;
         public int PresetCount => presets.Length;
         public CityParameters EditableParameters => editableParameters;
         public Canvas Canvas => canvas;
+        public InputField WidthInput => widthInput;
+        public InputField HeightInput => heightInput;
+        public bool IsInterfaceVisible => canvas != null ? canvas.gameObject.activeSelf :
+            panelRoot != null && panelRoot.activeSelf;
 
         private void Awake()
         {
@@ -62,8 +67,8 @@ namespace CityGeneration.UI
                 worldCamera = Camera.main;
 
             SetParameters(generator.Parameters, true);
-            if (canvas == null)
-                BuildInterface();
+            if (canvas == null || widthInput == null || heightInput == null)
+                RebuildInterface();
             else
             {
                 SetupCanvasCamera();
@@ -74,8 +79,8 @@ namespace CityGeneration.UI
 
         private void Update()
         {
-            if (panelRoot != null && Keyboard.current != null && Keyboard.current.f1Key.wasPressedThisFrame)
-                panelRoot.SetActive(!panelRoot.activeSelf);
+            if (Keyboard.current != null && Keyboard.current.f1Key.wasPressedThisFrame)
+                SetInterfaceVisible(!IsInterfaceVisible);
         }
 
         private void OnDestroy()
@@ -130,10 +135,10 @@ namespace CityGeneration.UI
             seedInput = CreateInput("Seed", panelRoot.transform, new Vector2(142f, -146f),
                 new Vector2(190f, 32f));
 
-            widthSlider = CreateSlider("Width", "Ширина", panelRoot.transform, 188f,
-                8f, 96f, true, out widthValue);
-            heightSlider = CreateSlider("Height", "Высота", panelRoot.transform, 240f,
-                8f, 96f, true, out heightValue);
+            widthSlider = CreateDimensionSlider("Width", "Ширина", panelRoot.transform, 188f,
+                8f, 96f, out widthInput);
+            heightSlider = CreateDimensionSlider("Height", "Длина", panelRoot.transform, 240f,
+                8f, 96f, out heightInput);
             blockSizeSlider = CreateSlider("Block Size", "Размер квартала", panelRoot.transform, 292f,
                 2f, 12f, true, out blockSizeValue);
             roadSkipSlider = CreateSlider("Road Skip", "Пропуск дорог", panelRoot.transform, 344f,
@@ -212,15 +217,38 @@ namespace CityGeneration.UI
                 statusText.text = message;
         }
 
-        private void ApplyControlsToParameters()
+        public void RebuildInterface()
+        {
+            if (canvas != null)
+            {
+                var oldCanvas = canvas.gameObject;
+                canvas = null;
+                if (Application.isPlaying)
+                    Destroy(oldCanvas);
+                else
+                    DestroyImmediate(oldCanvas);
+            }
+            BuildInterface();
+        }
+
+        public void SetInterfaceVisible(bool visible)
+        {
+            if (canvas != null)
+                canvas.gameObject.SetActive(visible);
+            else if (panelRoot != null)
+                panelRoot.SetActive(visible);
+        }
+
+        public void ApplyControlsToParameters()
         {
             if (editableParameters == null)
                 throw new InvalidOperationException("Runtime parameters are not initialized.");
 
             if (int.TryParse(seedInput.text, out var seed))
                 editableParameters.Seed = seed;
-            editableParameters.Width = Mathf.RoundToInt(widthSlider.value);
-            editableParameters.Height = Mathf.RoundToInt(heightSlider.value);
+            var width = CommitDimensionInputs();
+            editableParameters.Width = Mathf.Max(1, width.x);
+            editableParameters.Height = Mathf.Max(1, width.y);
             editableParameters.BlockSize = Mathf.RoundToInt(blockSizeSlider.value);
             editableParameters.RoadSkipChance = roadSkipSlider.value;
             editableParameters.BuildingDensity = buildingDensitySlider.value;
@@ -228,6 +256,23 @@ namespace CityGeneration.UI
             editableParameters.LampSpacing = Mathf.RoundToInt(lampSpacingSlider.value);
             editableParameters.Validate();
             generator.Parameters = editableParameters;
+            RefreshControls();
+        }
+
+        private Vector2Int CommitDimensionInputs()
+        {
+            var width = ReadDimension(widthInput, editableParameters.Width);
+            var height = ReadDimension(heightInput, editableParameters.Height);
+            widthInput.SetTextWithoutNotify(width.ToString());
+            heightInput.SetTextWithoutNotify(height.ToString());
+            widthSlider.SetValueWithoutNotify(width);
+            heightSlider.SetValueWithoutNotify(height);
+            return new Vector2Int(width, height);
+        }
+
+        private static int ReadDimension(InputField input, int fallback)
+        {
+            return int.TryParse(input.text, out var value) ? Mathf.Max(0, value) : Mathf.Max(0, fallback);
         }
 
         private void SetParameters(CityParameters source, bool clone)
@@ -255,6 +300,8 @@ namespace CityGeneration.UI
                 return;
 
             seedInput.SetTextWithoutNotify(editableParameters.Seed.ToString());
+            widthInput.SetTextWithoutNotify(editableParameters.Width.ToString());
+            heightInput.SetTextWithoutNotify(editableParameters.Height.ToString());
             widthSlider.SetValueWithoutNotify(editableParameters.Width);
             heightSlider.SetValueWithoutNotify(editableParameters.Height);
             blockSizeSlider.SetValueWithoutNotify(editableParameters.BlockSize);
@@ -287,13 +334,19 @@ namespace CityGeneration.UI
             buildingDensitySlider.onValueChanged.RemoveAllListeners();
             treeDensitySlider.onValueChanged.RemoveAllListeners();
             lampSpacingSlider.onValueChanged.RemoveAllListeners();
-            widthSlider.onValueChanged.AddListener(_ => UpdateValueLabels());
-            heightSlider.onValueChanged.AddListener(_ => UpdateValueLabels());
+            widthSlider.onValueChanged.AddListener(value =>
+                widthInput.SetTextWithoutNotify(Mathf.RoundToInt(value).ToString()));
+            heightSlider.onValueChanged.AddListener(value =>
+                heightInput.SetTextWithoutNotify(Mathf.RoundToInt(value).ToString()));
             blockSizeSlider.onValueChanged.AddListener(_ => UpdateValueLabels());
             roadSkipSlider.onValueChanged.AddListener(_ => UpdateValueLabels());
             buildingDensitySlider.onValueChanged.AddListener(_ => UpdateValueLabels());
             treeDensitySlider.onValueChanged.AddListener(_ => UpdateValueLabels());
             lampSpacingSlider.onValueChanged.AddListener(_ => UpdateValueLabels());
+            widthInput.onEndEdit.RemoveAllListeners();
+            heightInput.onEndEdit.RemoveAllListeners();
+            widthInput.onEndEdit.AddListener(_ => CommitDimensionInputs());
+            heightInput.onEndEdit.AddListener(_ => CommitDimensionInputs());
 
             presetDropdown.onValueChanged.RemoveAllListeners();
             presetDropdown.onValueChanged.AddListener(SelectPreset);
@@ -319,10 +372,8 @@ namespace CityGeneration.UI
 
         private void UpdateValueLabels()
         {
-            if (widthValue == null)
+            if (blockSizeValue == null)
                 return;
-            widthValue.text = Mathf.RoundToInt(widthSlider.value).ToString();
-            heightValue.text = Mathf.RoundToInt(heightSlider.value).ToString();
             blockSizeValue.text = Mathf.RoundToInt(blockSizeSlider.value).ToString();
             roadSkipValue.text = roadSkipSlider.value.ToString("0.00");
             buildingDensityValue.text = buildingDensitySlider.value.ToString("0.00");
@@ -393,10 +444,25 @@ namespace CityGeneration.UI
         private static Slider CreateSlider(string name, string label, Transform parent, float y,
             float minimum, float maximum, bool wholeNumbers, out Text valueText)
         {
-            CreateText(name + " Label", parent, label, 14, new Vector2(18f, -y),
-                new Vector2(245f, 22f), TextAnchor.MiddleLeft);
             valueText = CreateText(name + " Value", parent, string.Empty, 14,
                 new Vector2(266f, -y), new Vector2(66f, 22f), TextAnchor.MiddleRight, FontStyle.Bold);
+            return CreateSliderBase(name, label, parent, y, minimum, maximum, wholeNumbers);
+        }
+
+        private static Slider CreateDimensionSlider(string name, string label, Transform parent, float y,
+            float minimum, float maximum, out InputField valueInput)
+        {
+            valueInput = CreateInput(name + " Value", parent, new Vector2(266f, -y), new Vector2(66f, 26f));
+            valueInput.textComponent.alignment = TextAnchor.MiddleRight;
+            valueInput.textComponent.fontStyle = FontStyle.Bold;
+            return CreateSliderBase(name, label, parent, y, minimum, maximum, true);
+        }
+
+        private static Slider CreateSliderBase(string name, string label, Transform parent, float y,
+            float minimum, float maximum, bool wholeNumbers)
+        {
+            CreateText(name + " Label", parent, label, 14, new Vector2(18f, -y),
+                new Vector2(245f, 22f), TextAnchor.MiddleLeft);
             var sliderObject = DefaultControls.CreateSlider(new DefaultControls.Resources());
             sliderObject.name = name;
             SetRect(sliderObject, parent, new Vector2(18f, -(y + 23f)), new Vector2(314f, 20f));
@@ -460,7 +526,7 @@ namespace CityGeneration.UI
 
         private void CreateCameraHint()
         {
-            var hint = CreateImage("Camera Hint", canvas.transform, Vector2.zero, new Vector2(320f, 78f),
+            var hint = CreateImage("Camera Hint", canvas.transform, Vector2.zero, new Vector2(350f, 150f),
                 PanelColor);
             var hintRect = hint.GetComponent<RectTransform>();
             hintRect.anchorMin = new Vector2(1f, 1f);
@@ -468,8 +534,10 @@ namespace CityGeneration.UI
             hintRect.pivot = new Vector2(1f, 1f);
             hintRect.anchoredPosition = new Vector2(-18f, -18f);
             CreateText("Camera Controls", hint.transform,
-                "ПКМ — вращение камеры\nСКМ — сдвиг  |  Колесо — масштаб\nF1 — скрыть или показать панель",
-                14, new Vector2(14f, -10f), new Vector2(292f, 60f), TextAnchor.MiddleLeft);
+                "ПКМ — вращение / обзор\nСКМ — сдвиг  |  Колесо — масштаб\n" +
+                "Пробел — свободная камера\nWASD / стрелки — полёт\n" +
+                "Shift / Ctrl — вверх / вниз\nF1 — скрыть или показать интерфейс",
+                14, new Vector2(14f, -10f), new Vector2(322f, 130f), TextAnchor.MiddleLeft);
         }
 
         private void EnsureEventSystem()

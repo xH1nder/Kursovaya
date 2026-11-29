@@ -113,6 +113,34 @@ namespace CityGeneration.Editor
             EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
         }
 
+        [MenuItem("Coursework/Stage 8/Refresh Camera And Interface _F7")]
+        public static void RefreshCameraAndInterface()
+        {
+            if (SceneManager.GetActiveScene().path != ScenePath)
+                EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+
+            var camera = UnityEngine.Object.FindFirstObjectByType<CityOrbitCamera>();
+            var panel = UnityEngine.Object.FindFirstObjectByType<CityRuntimePanel>();
+            if (camera == null || panel == null)
+                throw new InvalidOperationException("Stage 8 camera and runtime panel are required.");
+
+            var serializedCamera = new SerializedObject(camera);
+            serializedCamera.FindProperty("orbitSensitivity").floatValue = 1.2f;
+            serializedCamera.FindProperty("zoomSensitivity").floatValue = 0.45f;
+            serializedCamera.FindProperty("freeLookSensitivity").floatValue = 1.2f;
+            serializedCamera.FindProperty("freeMoveSpeed").floatValue = 12f;
+            serializedCamera.ApplyModifiedPropertiesWithoutUndo();
+            panel.RebuildInterface();
+            panel.SetStatus("Этап 8: генерация и производительность проверены\n" +
+                            "Пробел — свободная камера  |  F1 — интерфейс");
+            EditorUtility.SetDirty(camera);
+            EditorUtility.SetDirty(panel);
+            EditorSceneManager.MarkSceneDirty(camera.gameObject.scene);
+            EditorSceneManager.SaveScene(camera.gameObject.scene, ScenePath);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Stage 8] Camera settings and runtime interface refreshed without running benchmarks.");
+        }
+
         [MenuItem("Coursework/Stage 8/Reset Auto Run Flag")]
         private static void ResetAutoRunFlag()
         {
