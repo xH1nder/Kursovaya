@@ -125,9 +125,9 @@ namespace CityGeneration.Editor
                 throw new InvalidOperationException("Stage 8 camera and runtime panel are required.");
 
             var serializedCamera = new SerializedObject(camera);
-            serializedCamera.FindProperty("orbitSensitivity").floatValue = 1.2f;
-            serializedCamera.FindProperty("zoomSensitivity").floatValue = 0.45f;
-            serializedCamera.FindProperty("freeLookSensitivity").floatValue = 1.2f;
+            serializedCamera.FindProperty("orbitSensitivity").floatValue = 0.35f;
+            serializedCamera.FindProperty("zoomSensitivity").floatValue = 1.5f;
+            serializedCamera.FindProperty("freeLookSensitivity").floatValue = 0.35f;
             serializedCamera.FindProperty("freeMoveSpeed").floatValue = 12f;
             serializedCamera.ApplyModifiedPropertiesWithoutUndo();
             panel.RebuildInterface();

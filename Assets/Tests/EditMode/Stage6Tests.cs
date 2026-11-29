@@ -176,6 +176,14 @@ namespace CityGeneration.Tests
             var panel = CreateRuntimePanel(out _);
             var widthSlider = panel.Canvas.transform.Find("Control Panel/Width")
                 .GetComponent<UnityEngine.UI.Slider>();
+            var visibleText = panel.WidthInput.textComponent;
+            Assert.AreEqual("8", visibleText.text);
+            Assert.GreaterOrEqual(visibleText.rectTransform.rect.height, visibleText.fontSize);
+            Assert.AreEqual(UnityEngine.VerticalWrapMode.Overflow, visibleText.verticalOverflow);
+
+            widthSlider.value = 20f;
+            Assert.AreEqual("20", panel.WidthInput.text);
+            Assert.AreEqual("20", visibleText.text);
 
             panel.WidthInput.text = "100000";
             panel.HeightInput.text = "250";

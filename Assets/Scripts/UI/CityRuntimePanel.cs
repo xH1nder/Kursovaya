@@ -455,6 +455,9 @@ namespace CityGeneration.UI
             valueInput = CreateInput(name + " Value", parent, new Vector2(266f, -y), new Vector2(66f, 26f));
             valueInput.textComponent.alignment = TextAnchor.MiddleRight;
             valueInput.textComponent.fontStyle = FontStyle.Bold;
+            valueInput.textComponent.verticalOverflow = VerticalWrapMode.Overflow;
+            valueInput.textComponent.rectTransform.offsetMin = new Vector2(4f, 2f);
+            valueInput.textComponent.rectTransform.offsetMax = new Vector2(-4f, -2f);
             return CreateSliderBase(name, label, parent, y, minimum, maximum, true);
         }
 

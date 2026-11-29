@@ -19,10 +19,10 @@ namespace CityGeneration.View
         [SerializeField, Range(15f, 85f)] private float pitch = 50f;
         [SerializeField, Min(1f)] private float minDistance = 4f;
         [SerializeField, Min(2f)] private float maxDistance = 180f;
-        [SerializeField, Min(0.1f)] private float orbitSensitivity = 1.2f;
-        [SerializeField, Min(0.01f)] private float zoomSensitivity = 0.45f;
+        [SerializeField, Min(0.05f)] private float orbitSensitivity = 0.35f;
+        [SerializeField, Min(0.01f)] private float zoomSensitivity = 1.5f;
         [SerializeField, Min(0.0001f)] private float panSensitivity = 0.002f;
-        [SerializeField, Min(0.1f)] private float freeLookSensitivity = 1.2f;
+        [SerializeField, Min(0.05f)] private float freeLookSensitivity = 0.35f;
         [SerializeField, Min(0.1f)] private float freeMoveSpeed = 12f;
 
         private bool freeFlyEnabled;
